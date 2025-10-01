@@ -78,7 +78,7 @@ const CartSheet = () => {
                     </div>
                     <div className="flex-1">
                       <h3 className="font-semibold">{item.product.name}</h3>
-                      <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                      <p className="text-sm text-muted-foreground">₹{item.product.price.toFixed(2)}</p>
                       <div className="mt-2 flex items-center gap-2">
                         <Button
                           variant="ghost"
@@ -117,7 +117,7 @@ const CartSheet = () => {
             <div className="flex w-full flex-col gap-4">
               <div className="flex justify-between text-lg font-semibold">
                 <span>Subtotal</span>
-                <span>${totalPrice.toFixed(2)}</span>
+                <span>₹{totalPrice.toFixed(2)}</span>
               </div>
               <p className="text-xs text-muted-foreground">
                 Shipping and taxes will be calculated at checkout.

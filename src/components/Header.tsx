@@ -38,15 +38,17 @@ const Header = () => {
     <Sheet>
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container flex h-16 items-center">
-          <Link href="/" className="mr-6 flex items-center space-x-2">
-            <Logo className="text-primary" />
-            <span className="font-bold font-headline text-lg hidden sm:inline-block">
-              Shreevatsa Ayur Wellness
-            </span>
-          </Link>
+          <div className="flex-1 flex justify-start">
+            <Link href="/" className="flex items-center space-x-2">
+              <Logo className="text-primary" />
+              <span className="font-bold font-headline text-lg hidden sm:inline-block">
+                Shreevatsa Ayur Wellness
+              </span>
+            </Link>
+          </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          <nav className="hidden md:flex flex-1 justify-center items-center space-x-6 text-sm font-medium">
             {navLinks.map(link => (
                  <Link
                     key={link.href}

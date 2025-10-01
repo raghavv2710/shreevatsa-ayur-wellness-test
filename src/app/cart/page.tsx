@@ -84,7 +84,7 @@ export default function CartPage() {
                                 </div>
                                 <div className="flex-1">
                                 <h3 className="font-semibold text-lg">{item.product.name}</h3>
-                                <p className="text-sm text-muted-foreground">${item.product.price.toFixed(2)}</p>
+                                <p className="text-sm text-muted-foreground">₹{item.product.price.toFixed(2)}</p>
                                 <div className="mt-2 flex items-center gap-2">
                                     <Button
                                     variant="ghost"
@@ -131,7 +131,7 @@ export default function CartPage() {
                 <CardContent className="grid gap-4">
                      <div className="flex justify-between font-medium">
                         <span>Subtotal</span>
-                        <span>${totalPrice.toFixed(2)}</span>
+                        <span>₹{totalPrice.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between text-sm text-muted-foreground">
                         <span>Shipping</span>
@@ -144,7 +144,7 @@ export default function CartPage() {
                     <Separator />
                      <div className="flex justify-between text-lg font-bold">
                         <span>Total</span>
-                        <span>${totalPrice.toFixed(2)}</span>
+                        <span>₹{totalPrice.toFixed(2)}</span>
                     </div>
                 </CardContent>
                 <CardFooter className="flex-col gap-2">

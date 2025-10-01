@@ -41,7 +41,7 @@ export async function processCheckout(cartItems: CartItem[]) {
   }
 
   // Simulate creating an order and preparing for payment
-  console.log(`Processing checkout for a total of $${total.toFixed(2)}`);
+  console.log(`Processing checkout for a total of ₹${total.toFixed(2)}`);
 
   return {
     success: true,

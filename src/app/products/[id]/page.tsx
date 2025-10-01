@@ -54,7 +54,7 @@ export default function ProductPage() {
           
           <div className="mt-8">
             <p className="text-4xl font-bold text-foreground">
-              ${product.price.toFixed(2)}
+              ₹{product.price.toFixed(2)}
             </p>
           </div>
 

@@ -38,7 +38,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       </Link>
       <CardFooter className="p-4 flex justify-between items-center">
         <p className="text-lg font-bold text-primary">
-          ${product.price.toFixed(2)}
+          ₹{product.price.toFixed(2)}
         </p>
         <Button onClick={() => addToCart(product)}>Add to Cart</Button>
       </CardFooter>
