@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ShoppingCart, LogIn, User as UserIcon, LogOut, WandSparkles } from 'lucide-react';
+import { ShoppingCart, LogIn, User as UserIcon, LogOut, WandSparkles, Menu, X } from 'lucide-react';
 import Logo from './Logo';
 import { Button } from './ui/button';
 import { useAuth } from '@/context/AuthContext';
@@ -15,12 +15,24 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import { Sheet, SheetTrigger } from './ui/sheet';
+import { Sheet, SheetTrigger, SheetContent, SheetClose } from './ui/sheet';
 import CartSheet from './CartSheet';
+import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+
+const navLinks = [
+    { href: '/', label: 'Home' },
+    { href: '/products', label: 'Products' },
+    { href: '/about', label: 'About Us' },
+    { href: '/wellness-tips', label: 'Wellness AI' },
+];
 
 const Header = () => {
   const { user, loading, signInWithGoogle, logout } = useAuth();
   const { cartCount } = useCart();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <Sheet>
@@ -32,16 +44,21 @@ const Header = () => {
               Shreevatsa Ayur Wellness
             </span>
           </Link>
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-            <Link
-              href="/wellness-tips"
-              className="transition-colors hover:text-primary"
-            >
-              <span className="hidden md:inline">Wellness Tips</span>
-              <WandSparkles className="h-5 w-5 md:hidden" />
-            </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+            {navLinks.map(link => (
+                 <Link
+                    key={link.href}
+                    href={link.href}
+                    className={cn("transition-colors hover:text-primary", pathname === link.href ? "text-primary font-semibold" : "")}
+                 >
+                    {link.label}
+                 </Link>
+            ))}
           </nav>
-          <div className="flex flex-1 items-center justify-end space-x-4">
+          
+          <div className="flex flex-1 items-center justify-end space-x-2 md:space-x-4">
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="relative">
                 <ShoppingCart className="h-5 w-5" />
@@ -77,6 +94,12 @@ const Header = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                   <DropdownMenuItem asChild>
+                     <Link href="/cart">
+                        <ShoppingCart className="mr-2 h-4 w-4" />
+                        <span>My Cart</span>
+                     </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={logout}>
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
@@ -84,11 +107,55 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button onClick={signInWithGoogle}>
+              <Button onClick={signInWithGoogle} className="hidden sm:flex">
                 <LogIn className="mr-2 h-4 w-4" />
                 Login
               </Button>
             )}
+
+            {/* Mobile Menu Trigger */}
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                 <Button variant="ghost" size="icon" className="md:hidden">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Open menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <div className="flex flex-col h-full">
+                    <div className="flex items-center justify-between border-b pb-4">
+                         <Link href="/" className="flex items-center space-x-2" onClick={() => setMobileMenuOpen(false)}>
+                            <Logo className="text-primary" />
+                            <span className="font-bold font-headline text-lg">Shreevatsa</span>
+                        </Link>
+                        <SheetClose>
+                            <X className="h-5 w-5" />
+                            <span className="sr-only">Close menu</span>
+                        </SheetClose>
+                    </div>
+                    <nav className="flex flex-col space-y-4 mt-8">
+                        {navLinks.map(link => (
+                            <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className={cn("text-lg transition-colors hover:text-primary", pathname === link.href ? "text-primary font-semibold" : "")}
+                            >
+                                {link.label}
+                            </Link>
+                        ))}
+                    </nav>
+                    <div className="mt-auto pt-8">
+                        {!user && !loading && (
+                            <Button onClick={() => {signInWithGoogle(); setMobileMenuOpen(false)}} className="w-full">
+                                <LogIn className="mr-2 h-4 w-4" />
+                                Login
+                            </Button>
+                        )}
+                    </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
       </header>
