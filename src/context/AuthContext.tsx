@@ -11,10 +11,11 @@ import {
   updateProfile,
   type User as FirebaseUser,
 } from 'firebase/auth';
-import { doc, getDoc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
 import type { AppUser } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
+import type { CheckoutFormData } from '@/components/checkout/CheckoutForm';
 
 interface AuthContextType {
   user: AppUser | null;
@@ -23,6 +24,7 @@ interface AuthContextType {
   login: (email: string, password: string) => Promise<void>;
   sendResetEmail: (email: string) => Promise<void>;
   logout: () => Promise<void>;
+  updateUserShippingInfo: (shippingInfo: CheckoutFormData) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -43,19 +45,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const userRef = doc(db, 'users', firebaseUser.uid);
-      const snapshot = await getDoc(userRef);
-
-      if (!snapshot.exists()) {
-        await setDoc(userRef, {
-          uid: firebaseUser.uid,
-          email: firebaseUser.email ?? null,
-          displayName: firebaseUser.displayName ?? null,
-          photoURL: firebaseUser.photoURL ?? null,
-          createdAt: serverTimestamp(),
-        });
-      }
-
+      
       const unsubUserDoc = onSnapshot(userRef, (docSnap) => {
+        if (!docSnap.exists()) {
+          // This case is unlikely if signup logic is correct, but good to have
+          setDoc(userRef, {
+            uid: firebaseUser.uid,
+            email: firebaseUser.email ?? null,
+            displayName: firebaseUser.displayName ?? null,
+            photoURL: firebaseUser.photoURL ?? null,
+            createdAt: serverTimestamp(),
+          });
+        }
+        
         const data = docSnap.exists() ? docSnap.data() : null;
         setUser({
           uid: firebaseUser.uid,
@@ -151,8 +153,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateUserShippingInfo = async (shippingInfo: CheckoutFormData) => {
+    if (!user) {
+      throw new Error("User must be logged in to update shipping info.");
+    }
+    try {
+      const userRef = doc(db, 'users', user.uid);
+      await updateDoc(userRef, {
+        displayName: shippingInfo.name, // Update displayName as well
+        phone: shippingInfo.phone,
+        address: shippingInfo.address,
+        city: shippingInfo.city,
+        pincode: shippingInfo.pincode,
+      });
+    } catch (error: any) {
+      console.error("Error updating shipping info:", error);
+      toast({
+        title: 'Update Failed',
+        description: "Could not save your shipping details. Please try again.",
+        variant: 'destructive',
+      });
+      throw error;
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, sendResetEmail, logout }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, sendResetEmail, logout, updateUserShippingInfo }}>
       {children}
     </AuthContext.Provider>
   );

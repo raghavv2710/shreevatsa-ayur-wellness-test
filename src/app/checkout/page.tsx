@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -12,12 +12,16 @@ import CheckoutForm from '@/components/checkout/CheckoutForm';
 import type { CheckoutFormData } from '@/components/checkout/CheckoutForm';
 import { Loader2 } from 'lucide-react';
 import { processCheckout } from '@/app/actions';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 
 type CheckoutStep = 'summary' | 'details' | 'processing' | 'confirmation';
 
 export default function CheckoutPage() {
   const [step, setStep] = useState<CheckoutStep>('summary');
   const { cart, totalPrice, clearCart } = useCart();
+  const { user, updateUserShippingInfo } = useAuth();
+  const { toast } = useToast();
   const [shippingInfo, setShippingInfo] = useState<CheckoutFormData | null>(null);
 
   const shippingCost = totalPrice > 50 ? 0 : 5;
@@ -27,14 +31,28 @@ export default function CheckoutPage() {
     setShippingInfo(data);
     setStep('processing');
     
-    // Simulate server processing
-    await processCheckout(cart);
+    try {
+      await updateUserShippingInfo(data);
+      await processCheckout(cart);
 
-    setTimeout(() => {
-      setStep('confirmation');
-      clearCart();
-    }, 2000);
+      setTimeout(() => {
+        setStep('confirmation');
+      }, 2000);
+    } catch (error) {
+      setStep('details');
+      toast({
+        title: 'Checkout Error',
+        description: 'There was a problem processing your order. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
+
+  useEffect(() => {
+    if (step === 'confirmation') {
+      clearCart();
+    }
+  }, [step]);
 
   if (cart.length === 0 && step !== 'confirmation') {
     return (

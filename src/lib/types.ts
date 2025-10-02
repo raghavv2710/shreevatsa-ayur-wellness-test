@@ -19,4 +19,10 @@ export interface CartItem {
   imageId?: string;
 }
 
-export type AppUser = FirebaseUser;
+export interface AppUser extends FirebaseUser {
+  address?: string;
+  city?: string;
+  pincode?: string;
+  phone?: string;
+};
+

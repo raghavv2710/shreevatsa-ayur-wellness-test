@@ -9,6 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/context/AuthContext';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -25,6 +27,8 @@ interface CheckoutFormProps {
 }
 
 export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
+  const { user } = useAuth();
+  
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -35,6 +39,18 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
       pincode: '',
     },
   });
+
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        name: user.displayName || '',
+        phone: user.phone || '',
+        address: user.address || '',
+        city: user.city || '',
+        pincode: user.pincode || '',
+      });
+    }
+  }, [user, form]);
 
   const { isSubmitting } = form.formState;
 
