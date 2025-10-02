@@ -20,11 +20,8 @@ const CartSheet = () => {
 
   const handleCheckout = async () => {
     if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to proceed to checkout.",
-        variant: "destructive",
-      });
+      document.getElementById('cart-sheet-close')?.click();
+      router.push('/login');
       return;
     }
 
