@@ -10,6 +10,7 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   type User as FirebaseUser,
+  updatePassword,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
@@ -25,6 +26,7 @@ interface AuthContextType {
   sendResetEmail: (email: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUserShippingInfo: (shippingInfo: CheckoutFormData) => Promise<void>;
+  changePassword: (newPassword: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -174,8 +176,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const changePassword = async (newPassword: string) => {
+    if (!auth.currentUser) {
+      throw new Error("No authenticated user.");
+    }
+    try {
+      await updatePassword(auth.currentUser, newPassword);
+      toast({ title: "Password updated", description: "Your password was changed successfully." });
+    } catch (err: any) {
+      console.error("Password change error", err);
+      toast({
+        title: "Password Change Failed",
+        description: err.message || "Please try again.",
+        variant: "destructive",
+      });
+      throw err;
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, sendResetEmail, logout, updateUserShippingInfo }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, sendResetEmail, logout, updateUserShippingInfo, changePassword }}>
       {children}
     </AuthContext.Provider>
   );
