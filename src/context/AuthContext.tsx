@@ -115,7 +115,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await signInWithEmailAndPassword(auth, email, password);
       toast({ title: 'Signed in', description: 'Welcome back!' });
     } catch (err: any) {
-      console.error('Login error', err);
       // Re-throw the error so the UI can handle specific codes
       throw err;
     }
