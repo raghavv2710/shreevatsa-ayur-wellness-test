@@ -11,6 +11,10 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import ForgotPassword from './ForgotPassword';
+import Link from 'next/link';
+
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -18,11 +22,9 @@ const formSchema = z.object({
 });
 
 export default function LoginForm() {
-  const { login, sendResetEmail } = useAuth();
+  const { login } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-  const [showReset, setShowReset] = useState(false);
-  const [resetEmail, setResetEmail] = useState("");
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -38,22 +40,14 @@ export default function LoginForm() {
     try {
       await login(values.email, values.password);
       toast({ title: "Login Successful!" });
-      router.push('/'); // Redirect to home page
+      router.push('/');
+      router.refresh();
     } catch (error: any) {
       console.error("Login error:", error.code);
       if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-        toast({
-          title: "Account Not Found",
-          description: "This email isn't registered. Redirecting you to create an account.",
-          variant: "destructive",
-        });
-        setTimeout(() => router.push('/signup'), 2000);
-      } else if (error.code === 'auth/wrong-password') {
-        setResetEmail(values.email);
-        setShowReset(true);
-        toast({
-          title: "Incorrect Password",
-          description: "The password you entered is incorrect. You can try again or reset your password below.",
+         toast({
+          title: "Login Failed",
+          description: "The email or password you entered is incorrect. Please try again.",
           variant: "destructive",
         });
       } else {
@@ -66,18 +60,6 @@ export default function LoginForm() {
     }
   }
 
-  const handleResetPassword = async () => {
-    try {
-      await sendResetEmail(resetEmail);
-      setShowReset(false);
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Unable to send reset email.",
-        variant: "destructive",
-      });
-    }
-  };
 
   return (
     <Form {...form}>
@@ -111,15 +93,6 @@ export default function LoginForm() {
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Sign In'}
         </Button>
-
-        {showReset && (
-          <div className="mt-4 text-center space-y-2">
-            <p className="text-sm text-muted-foreground">Forgot your password?</p>
-            <Button type="button" variant="outline" onClick={handleResetPassword}>
-              Send Reset Link
-            </Button>
-          </div>
-        )}
       </form>
     </Form>
   );
