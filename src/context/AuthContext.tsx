@@ -114,11 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast({ title: 'Signed in', description: 'Welcome back!' });
     } catch (err: any) {
       console.error('Login error', err);
-      toast({
-        title: 'Login failed',
-        description: err.message || 'Please check your credentials and try again',
-        variant: 'destructive',
-      });
+      // Re-throw the error so the UI can handle specific codes
       throw err;
     }
   };
@@ -131,7 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.error('Reset email error', err);
       toast({
         title: 'Error',
-        description: err.message || 'Unable to send reset email.',
+        description: err.message || 'Unable to send reset email. Make sure the email is correct.',
         variant: 'destructive',
       });
       throw err;

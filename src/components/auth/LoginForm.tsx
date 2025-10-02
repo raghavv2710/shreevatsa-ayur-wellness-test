@@ -37,12 +37,27 @@ export default function LoginForm() {
       toast({ title: "Login Successful!" });
       router.push('/'); // Redirect to home page
     } catch (error: any) {
-      console.error("Login error:", error);
-      toast({
-        title: "Login Failed",
-        description: error.message || "An unexpected error occurred. Please try again.",
-        variant: "destructive",
-      });
+      console.error("Login error:", error.code);
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+        toast({
+          title: "Account Not Found",
+          description: "This email isn't registered. Redirecting you to create an account.",
+          variant: "destructive",
+        });
+        setTimeout(() => router.push('/signup'), 2000);
+      } else if (error.code === 'auth/wrong-password') {
+        toast({
+          title: "Incorrect Password",
+          description: "The password you entered is incorrect. Please try again or reset your password.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Login Failed",
+          description: error.message || "An unexpected error occurred. Please try again.",
+          variant: "destructive",
+        });
+      }
     }
   }
 
