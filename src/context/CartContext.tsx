@@ -1,81 +1,127 @@
 'use client';
 
-import { createContext, useContext, useState, type ReactNode, useCallback } from 'react';
-import type { CartItem, Product } from '@/lib/types';
-import { useToast } from '@/hooks/use-toast';
+import React, { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { db } from '@/lib/firebase';
+import { useAuth } from './AuthContext';
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+
+export interface CartItem {
+  productId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  imageHint?: string;
+  imageId?: string;
+}
 
 interface CartContextType {
-  cartItems: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
+  cart: CartItem[];
   cartCount: number;
   totalPrice: number;
+  addToCart: (item: CartItem) => Promise<void>;
+  removeFromCart: (productId: string) => Promise<void>;
+  updateQuantity: (productId: string, quantity: number) => Promise<void>;
+  clearCart: () => Promise<void>;
+  isInCart: (productId: string) => boolean;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const { toast } = useToast();
+  const { user } = useAuth();
+  const [cart, setCart] = useState<CartItem[]>([]);
 
-  const addToCart = useCallback((product: Product, quantity: number = 1) => {
-    setCartItems((prevItems) => {
-      const existingItem = prevItems.find((item) => item.product.id === product.id);
-      if (existingItem) {
-        return prevItems.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item
-        );
+  useEffect(() => {
+    const fetchCart = async () => {
+      if (!user) {
+        setCart([]);
+        return;
       }
-      return [...prevItems, { product, quantity }];
-    });
-    toast({
-      title: `${product.name} added to cart`,
-    });
-  }, [toast]);
+      const cartRef = doc(db, 'carts', user.uid);
+      const snapshot = await getDoc(cartRef);
+      if (snapshot.exists()) {
+        setCart(snapshot.data().items || []);
+      } else {
+        setCart([]);
+        await setDoc(cartRef, { items: [] });
+      }
+    };
+    fetchCart();
+  }, [user]);
 
-  const removeFromCart = useCallback((productId: string) => {
-    setCartItems((prevItems) => prevItems.filter((item) => item.product.id !== productId));
-    toast({
-      title: `Item removed from cart`,
-    });
-  }, [toast]);
-
-  const updateQuantity = useCallback((productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-      return;
-    }
-    setCartItems((prevItems) =>
-      prevItems.map((item) => (item.product.id === productId ? { ...item, quantity } : item))
-    );
-  }, [removeFromCart]);
-
-  const clearCart = useCallback(() => {
-    setCartItems([]);
-  }, []);
-
-  const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
-  const totalPrice = cartItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
-
-  const value = {
-    cartItems,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-    cartCount,
-    totalPrice,
+  const syncCart = async (items: CartItem[]) => {
+    if (!user) return;
+    const cartRef = doc(db, 'carts', user.uid);
+    await updateDoc(cartRef, { items });
   };
 
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+  const addToCart = async (item: CartItem) => {
+    const existing = cart.find((i) => i.productId === item.productId);
+    let updated;
+    if (existing) {
+      updated = cart.map((i) =>
+        i.productId === item.productId ? { ...i, quantity: i.quantity + item.quantity } : i
+      );
+    } else {
+      updated = [...cart, item];
+    }
+    setCart(updated);
+    await syncCart(updated);
+  };
+
+  const removeFromCart = async (productId: string) => {
+    const updated = cart.filter((i) => i.productId !== productId);
+    setCart(updated);
+    await syncCart(updated);
+  };
+
+  const updateQuantity = async (productId: string, quantity: number) => {
+    let updated;
+    if (quantity <= 0) {
+      updated = cart.filter((i) => i.productId !== productId);
+    } else {
+      updated = cart.map((i) =>
+        i.productId === productId ? { ...i, quantity } : i
+      );
+    }
+    setCart(updated);
+    await syncCart(updated);
+  };
+
+  const clearCart = async () => {
+    setCart([]);
+    if (user) {
+      const cartRef = doc(db, 'carts', user.uid);
+      await setDoc(cartRef, { items: [] });
+    }
+  };
+  
+  const isInCart = (productId: string) => {
+    return cart.some((item) => item.productId === productId);
+  };
+
+  const totalPrice = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+
+  return (
+    <CartContext.Provider
+      value={{
+        cart,
+        cartCount: cart.reduce((sum, i) => sum + i.quantity, 0),
+        totalPrice,
+        addToCart,
+        removeFromCart,
+        updateQuantity,
+        clearCart,
+        isInCart,
+      }}
+    >
+      {children}
+    </CartContext.Provider>
+  );
 }
 
 export function useCart() {
   const context = useContext(CartContext);
-  if (context === undefined) {
-    throw new Error('useCart must be used within a CartProvider');
-  }
+  if (!context) throw new Error('useCart must be used within CartProvider');
   return context;
 }

@@ -9,6 +9,7 @@ import { useCart } from '@/context/CartContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { ShoppingCart } from 'lucide-react';
 import { useState } from 'react';
+import type { Product } from '@/lib/types';
 
 export default function ProductPage() {
   const params = useParams();
@@ -30,7 +31,14 @@ export default function ProductPage() {
   const imageUrl = placeholder?.imageUrl ?? 'https://picsum.photos/seed/product/800/600';
 
   const handleAddToCart = () => {
-    addToCart(product, quantity);
+    addToCart({
+        productId: product.id,
+        name: product.name,
+        price: product.price,
+        quantity,
+        imageId: product.imageId,
+        imageHint: product.imageHint
+      });
   };
   
   return (

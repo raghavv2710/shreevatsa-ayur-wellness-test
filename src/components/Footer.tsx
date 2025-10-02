@@ -8,8 +8,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
             <Link href="/" className="flex items-center space-x-2">
-              <Logo className="text-primary h-10 w-10" />
-              <span className="font-bold font-headline text-xl">
+              <Logo className="w-24 h-24" /> {/* Larger footer logo */}
+              <span className="font-bold font-headline text-2xl">
                 Shreevatsa Ayur Wellness
               </span>
             </Link>
@@ -44,13 +44,13 @@ export default function Footer() {
           </div>
         </div>
         <div className="mt-12 border-t border-border pt-8 flex flex-col sm:flex-row justify-between items-center">
-            <p className="text-sm text-muted-foreground">
-                &copy; {new Date().getFullYear()} Shreevatsa Ayur Wellness. All rights reserved.
-            </p>
-            <div className="flex space-x-4 mt-4 sm:mt-0">
-                <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link>
-                <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Terms of Service</Link>
-            </div>
+          <p className="text-sm text-muted-foreground">
+            &copy; {new Date().getFullYear()} Shreevatsa Ayur Wellness. All rights reserved.
+          </p>
+          <div className="flex space-x-4 mt-4 sm:mt-0">
+            <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link>
+            <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Terms of Service</Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,3 +1,4 @@
+
 import type { User as FirebaseUser } from 'firebase/auth';
 
 export type Product = {
@@ -9,9 +10,13 @@ export type Product = {
   imageHint: string;
 };
 
-export type CartItem = {
-  product: Product;
+export interface CartItem {
+  productId: string;
+  name: string;
+  price: number;
   quantity: number;
-};
+  imageHint?: string;
+  imageId?: string;
+}
 
 export type AppUser = FirebaseUser;

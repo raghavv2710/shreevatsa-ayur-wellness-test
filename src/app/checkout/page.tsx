@@ -11,22 +11,21 @@ export default function CheckoutPage() {
   const { clearCart } = useCart();
 
   useEffect(() => {
-    // Clear cart on successful checkout
-    clearCart();
+    if (status === 'processing') {
+      const timer = setTimeout(() => {
+        setStatus('success');
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
 
-    const processingTimer = setTimeout(() => {
-      setStatus('success');
-    }, 2000);
-
-    const redirectTimer = setTimeout(() => {
+    if (status === 'success') {
+      clearCart();
+      const timer = setTimeout(() => {
         setStatus('redirecting');
-    }, 4000);
-
-    return () => {
-      clearTimeout(processingTimer);
-      clearTimeout(redirectTimer);
-    };
-  }, [clearCart]);
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [status, clearCart]);
 
   return (
     <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
@@ -42,7 +41,7 @@ export default function CheckoutPage() {
           <>
             <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
             <h1 className="mt-6 font-headline text-3xl font-bold">Order Confirmed!</h1>
-            <p className="mt-2 text-muted-foreground">Your order has been successfully created. You will now be redirected to PhonePe for payment.</p>
+            <p className="mt-2 text-muted-foreground">Your order has been successfully created. You will now be redirected for payment.</p>
           </>
         )}
         {status === 'redirecting' && (

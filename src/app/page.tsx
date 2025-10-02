@@ -1,47 +1,58 @@
+// src/app/page.tsx
+
 import { products } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find(p => p.id === 'chyawanprash');
+  const customHeroImage = '/images/custom-hero.png'; // put in public/images/
 
   return (
     <div>
-      <section className="relative w-full h-[60vh] flex items-center justify-center text-center text-white bg-secondary/50">
-        <div className="absolute inset-0">
-         <Image 
-            src={heroImage?.imageUrl ?? 'https://picsum.photos/seed/hero/1920/1080'}
-            alt="Ayurvedic ingredients"
-            fill
-            className="object-cover z-0"
-            data-ai-hint="herbal ingredients"
+      {/* Hero Section */}
+      <section className="relative w-full flex flex-col justify-end text-center text-white">
+        {/* Hero Image */}
+        <div className="relative w-full overflow-hidden">
+          <Image
+            src={customHeroImage}
+            alt="Ayurvedic hero background"
+            width={1920}
+            height={1080}
             priority
+            className="
+              w-full object-cover
+              h-auto
+              md:h-[600px]   /* tablet */
+              lg:h-[700px]   /* desktop */
+            "
           />
-          <div className="absolute inset-0 bg-black/40 z-10"></div>
         </div>
-        <div className="relative z-20 container mx-auto px-4">
-          <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight">
-            Embrace Your Natural Radiance
-          </h1>
-          <p className="mt-4 max-w-3xl mx-auto text-lg md:text-xl text-white/90">
-            Discover the timeless wisdom of Ayurveda with our authentic, natural products designed to rejuvenate your body and soul.
-          </p>
-          <Button asChild size="lg" className="mt-8">
+
+        {/* Button inside hero for desktop & tablet */}
+        <div className="absolute bottom-8 left-0 w-full justify-center z-10 px-4 hidden md:flex">
+          <Button asChild size="lg">
             <Link href="/products">Shop All Products</Link>
           </Button>
         </div>
       </section>
 
+      {/* Button outside hero for mobile */}
+      <div className="mt-6 flex justify-center px-4 md:hidden">
+        <Button asChild size="lg">
+          <Link href="/products">Shop All Products</Link>
+        </Button>
+      </div>
+
+      {/* Featured Products */}
       <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <section className="text-center mb-16">
           <h2 className="font-headline text-3xl md:text-4xl font-semibold text-primary mb-4">
             Featured Products
           </h2>
           <p className="max-w-2xl mx-auto text-muted-foreground">
-            Handpicked for you, these are our community's most-loved wellness essentials.
+            Handpicked for you, these are our community&apos;s most-loved wellness essentials.
           </p>
         </section>
 
@@ -51,9 +62,9 @@ export default function Home() {
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
-           <div className="text-center mt-12">
+          <div className="text-center mt-12">
             <Button asChild variant="outline">
-                <Link href="/products">View All Products</Link>
+              <Link href="/products">View All Products</Link>
             </Button>
           </div>
         </section>

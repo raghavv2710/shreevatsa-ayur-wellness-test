@@ -11,10 +11,9 @@ import { Separator } from './ui/separator';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import { processCheckout } from '@/app/actions';
 
 const CartSheet = () => {
-  const { cartItems, removeFromCart, updateQuantity, cartCount, totalPrice, clearCart } = useCart();
+  const { cart, removeFromCart, updateQuantity, cartCount, totalPrice } = useCart();
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
@@ -28,7 +27,8 @@ const CartSheet = () => {
       });
       return;
     }
-    if (cartItems.length === 0) {
+
+    if (cart.length === 0) {
       toast({
         title: "Cart is empty",
         description: "Please add items to your cart before checking out.",
@@ -37,19 +37,8 @@ const CartSheet = () => {
       return;
     }
     
-    try {
-      await processCheckout(cartItems);
-      // Close the sheet by clicking the close button programmatically
-      document.getElementById('cart-sheet-close')?.click();
-      router.push('/checkout');
-    } catch (error) {
-      toast({
-        title: "Checkout Error",
-        description: "There was a problem processing your order. Please try again.",
-        variant: "destructive",
-      });
-    }
-
+    document.getElementById('cart-sheet-close')?.click();
+    router.push('/checkout');
   };
 
   return (
@@ -58,33 +47,33 @@ const CartSheet = () => {
         <SheetTitle className="font-headline text-2xl">Shopping Cart ({cartCount})</SheetTitle>
       </SheetHeader>
       <Separator />
-      {cartItems.length > 0 ? (
+      {cart.length > 0 ? (
         <>
           <ScrollArea className="flex-1">
             <div className="flex flex-col gap-4 p-6">
-              {cartItems.map((item) => {
-                const placeholder = PlaceHolderImages.find((p) => p.id === item.product.imageId);
+              {cart.map((item) => {
+                const placeholder = PlaceHolderImages.find((p) => p.id === item.imageId);
                 const imageUrl = placeholder?.imageUrl ?? 'https://picsum.photos/seed/placeholder/100/100';
                 return (
-                  <div key={item.product.id} className="flex items-start gap-4">
+                  <div key={item.productId} className="flex items-start gap-4">
                     <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-md">
                       <Image
                         src={imageUrl}
-                        alt={item.product.name}
+                        alt={item.name}
                         fill
                         className="object-cover"
-                        data-ai-hint={item.product.imageHint}
+                        data-ai-hint={item.imageHint}
                       />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold">{item.product.name}</h3>
-                      <p className="text-sm text-muted-foreground">₹{item.product.price.toFixed(2)}</p>
+                      <h3 className="font-semibold">{item.name}</h3>
+                      <p className="text-sm text-muted-foreground">₹{item.price.toFixed(2)}</p>
                       <div className="mt-2 flex items-center gap-2">
                         <Button
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6"
-                          onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.productId, item.quantity - 1)}
                         >
                           <MinusCircle className="h-4 w-4" />
                         </Button>
@@ -93,7 +82,7 @@ const CartSheet = () => {
                           variant="ghost"
                           size="icon"
                           className="h-6 w-6"
-                          onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.productId, item.quantity + 1)}
                         >
                           <PlusCircle className="h-4 w-4" />
                         </Button>
@@ -103,7 +92,7 @@ const CartSheet = () => {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                      onClick={() => removeFromCart(item.product.id)}
+                      onClick={() => removeFromCart(item.productId)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
