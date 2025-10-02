@@ -34,7 +34,11 @@ export default function SignUpForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       await signup(values.email, values.password);
-      toast({ title: "Account Created!", description: "Welcome! You have been successfully signed up." });
+      toast({ 
+        title: "Account Created!", 
+        description: "Welcome! You have been successfully signed up.",
+        duration: 5000,
+      });
       router.push('/'); // Redirect to home page
     } catch (error: any) {
       console.error("Signup error:", error);
