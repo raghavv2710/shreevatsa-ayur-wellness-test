@@ -25,7 +25,8 @@ export default function CheckoutPage() {
       }, 2000);
       return () => clearTimeout(timer);
     }
-  }, [status, clearCart]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
 
   return (
     <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
