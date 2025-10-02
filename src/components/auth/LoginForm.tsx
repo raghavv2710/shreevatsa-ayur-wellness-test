@@ -10,6 +10,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { useState } from 'react';
 
 
 const formSchema = z.object({
@@ -21,6 +22,8 @@ export default function LoginForm() {
   const { login } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
+  const [loginError, setLoginError] = useState<string | null>(null);
+
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -33,18 +36,15 @@ export default function LoginForm() {
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setLoginError(null); // Clear previous errors
     try {
       await login(values.email, values.password);
       toast({ title: "Login Successful!" });
       router.push('/');
       router.refresh();
     } catch (error: any) {
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
-         toast({
-          title: "Login Failed",
-          description: "The email or password you entered is incorrect. Please try again.",
-          variant: "destructive",
-        });
+      if (error.code === 'auth/invalid-credential') {
+        setLoginError("It looks like those details aren't quite right. Please check your email and password and try again.");
       } else {
         toast({
           title: "Login Failed",
@@ -66,7 +66,10 @@ export default function LoginForm() {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="you@example.com" {...field} />
+                <Input placeholder="you@example.com" {...field} onChange={(e) => {
+                    field.onChange(e);
+                    if (loginError) setLoginError(null);
+                }}/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -79,12 +82,20 @@ export default function LoginForm() {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input type="password" placeholder="••••••••" {...field} />
+                <Input type="password" placeholder="••••••••" {...field} onChange={(e) => {
+                    field.onChange(e);
+                    if (loginError) setLoginError(null);
+                }}/>
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+
+        {loginError && (
+          <p className="text-sm text-center text-muted-foreground p-2 bg-muted rounded-md">{loginError}</p>
+        )}
+
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 'Sign In'}
         </Button>
