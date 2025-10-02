@@ -10,10 +10,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import ForgotPassword from './ForgotPassword';
-import Link from 'next/link';
 
 
 const formSchema = z.object({
@@ -43,7 +39,6 @@ export default function LoginForm() {
       router.push('/');
       router.refresh();
     } catch (error: any) {
-      console.error("Login error:", error.code);
       if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
          toast({
           title: "Login Failed",
