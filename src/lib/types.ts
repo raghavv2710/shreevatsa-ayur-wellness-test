@@ -22,7 +22,9 @@ export interface CartItem {
 export interface AppUser extends FirebaseUser {
   address?: string;
   city?: string;
+  state?: string;
   pincode?: string;
   phone?: string;
 };
+
 

@@ -164,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         phone: shippingInfo.phone,
         address: shippingInfo.address,
         city: shippingInfo.city,
+        state: shippingInfo.state,
         pincode: shippingInfo.pincode,
       });
     } catch (error: any) {

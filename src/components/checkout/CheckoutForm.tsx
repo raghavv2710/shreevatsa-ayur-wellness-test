@@ -8,16 +8,18 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/context/AuthContext';
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { statesOfIndia } from '@/lib/states';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
   phone: z.string().regex(/^[6-9]\d{9}$/, { message: 'Please enter a valid 10-digit Indian mobile number.' }),
   address: z.string().min(10, { message: 'Address must be at least 10 characters.' }),
   city: z.string().min(2, { message: 'City must be at least 2 characters.' }),
+  state: z.string().min(2, { message: 'Please select a state.' }),
   pincode: z.string().regex(/^[1-9][0-9]{5}$/, { message: 'Please enter a valid 6-digit Indian pincode.' }),
 });
 
@@ -38,6 +40,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
       phone: '',
       address: '',
       city: '',
+      state: '',
       pincode: '',
     },
   });
@@ -49,6 +52,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
         phone: user.phone || '',
         address: user.address || '',
         city: user.city || '',
+        state: user.state || '',
         pincode: user.pincode || '',
       });
     }
@@ -101,7 +105,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="city"
@@ -115,7 +119,30 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
               </FormItem>
             )}
           />
-          <FormField
+           <FormField
+            control={form.control}
+            name="state"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>State</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value} value={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a state" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {statesOfIndia.map((state) => (
+                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+        <FormField
             control={form.control}
             name="pincode"
             render={({ field }) => (
@@ -128,7 +155,6 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
               </FormItem>
             )}
           />
-        </div>
         <Button type="submit" className="w-full" disabled={isSubmitting}>
           {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {buttonText}
