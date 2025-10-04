@@ -5,8 +5,8 @@ export default function Footer() {
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-4">
             <Link href="/" className="flex items-center space-x-2">
               <Logo className="w-24 h-24" /> {/* Larger footer logo */}
               <span className="font-bold font-headline text-2xl">
@@ -17,7 +17,7 @@ export default function Footer() {
               Your trusted partner in holistic health and natural well-being.
             </p>
           </div>
-          <div className="grid grid-cols-2 md:col-span-3 md:grid-cols-3 gap-8">
+          <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-8">
             <div>
               <h3 className="font-semibold tracking-wider uppercase">Shop</h3>
               <ul className="mt-4 space-y-2">
