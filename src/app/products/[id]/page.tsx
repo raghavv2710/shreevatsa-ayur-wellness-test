@@ -11,7 +11,6 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Separator } from '@/components/ui/separator';
 import { ShieldCheck, Truck, Lock } from 'lucide-react';
 import type { Product } from '@/lib/types';
-import ProductCard from '@/components/ProductCard';
 
 export default function ProductPage() {
   const params = useParams();
@@ -79,42 +78,30 @@ export default function ProductPage() {
 
       <div className="mt-16">
         <Accordion type="single" collapsible defaultValue="description" className="w-full">
-            <AccordionItem value="description">
-                <AccordionTrigger className="text-xl font-headline">Description</AccordionTrigger>
-                <AccordionContent className="prose max-w-none text-muted-foreground">
-                    <p>Your Natural Solution for a Healthy Gut & Detoxified Body. AB Advance Guts Kare is a powerful Ayurvedic formulation designed to support your digestive health and detoxify your body naturally. It gently cleanses your digestive tract, promotes healthy bowel movements, and helps flush out toxins from your system. Regular use can lead to a lighter, cleaner, and more energized feeling from within.</p>
-                    <p>Introducing the most powerful and & effective, Award Winning Product. Ayur Brahma Wellness is an Ayurveda Brand. Our Products are extremely powerful & effective.</p>
-                    <p>Enjoy living with authentic ayurveda like never before !!!</p>
-                </AccordionContent>
-            </AccordionItem>
-            <AccordionItem value="additional-info">
-                <AccordionTrigger className="text-xl font-headline">Additional Information</AccordionTrigger>
-                <AccordionContent className="prose max-w-none text-muted-foreground">
-                    <h4 className="font-semibold text-foreground">Key Benefits:</h4>
-                    <ul>
-                        <li>Supports healthy digestion</li>
-                        <li>Helps relieve constipation and bloating.</li>
-                        <li>Detoxifies the body naturally.</li>
-                        <li>Promotes regular and smooth bowel movements.</li>
-                        <li>Made with Ayurvedic ingredients, safe and effective.</li>
-                    </ul>
-                </AccordionContent>
-            </AccordionItem>
-             <AccordionItem value="usage">
-                <AccordionTrigger className="text-xl font-headline">Usage Directions</AccordionTrigger>
-                <AccordionContent className="prose max-w-none text-muted-foreground">
-                    <p><strong>ಬಳಸುವ ವಿಧಾನ/ Usage Directions:</strong></p>
-                    <p>60 ml ನೀರಿನೊಂದಿಗೆ ಮಿಶ್ರಣ ಮಾಡದೆ, ರಾತ್ರಿ ಊಟದ 30 ನಿಮಿಷಗಳ ನಂತರ ಸೇವಿಸಬೇಕು. ಸೇವಿಸಿದ ಕೂಡಲೇ ಅರ್ಧ ಲೀಟರ್ ಉಗುರು ಬೆಚ್ಚಗಿನ ನೀರು ಕುಡಿಯಬೇಕು.</p>
-                    <p>ಮೊದಲ 15 ದಿನ: ಪ್ರತಿ ಒಂದು ದಿನ ಬಿಟ್ಟು ಒಂದು ದಿನ ಸೇವಿಸಬೇಕು.
-                    <br />ಮುಂದಿನ 15 ದಿನ: ಪ್ರತಿ ಎರಡು ದಿನಕ್ಕೊಮ್ಮೆ ಸೇವಿಸಬೇಕು.
-                    <br />ಅದರ ನಂತರ: ವಾರಕ್ಕೆ ಒಮ್ಮೆ ಸೇವಿಸಬೇಕು.</p>
-                    <p>Consume 60 ml without mixing with water, 30 minutes after dinner. Immediately after consumption, drink half a liter of hot water.</p>
-                    <p>First 15 days: Drink it every alternate day.
-                    <br />Next 15 days: Drink it once every two days.
-                    <br />After that: Drink it once a week.</p>
-                    <p><strong>⚠️ Note:</strong> Many users experience slightly loose stools after consumption, which is a natural sign of the cleansing process taking effect. Consult your physician if you have pre-existing medical conditions.</p>
-                </AccordionContent>
-            </AccordionItem>
+            {product.longDescription && (
+              <AccordionItem value="description">
+                  <AccordionTrigger className="text-xl font-headline">Description</AccordionTrigger>
+                  <AccordionContent className="prose max-w-none text-muted-foreground">
+                      {product.longDescription.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                  </AccordionContent>
+              </AccordionItem>
+            )}
+            {product.additionalInfo && (
+              <AccordionItem value="additional-info">
+                  <AccordionTrigger className="text-xl font-headline">Additional Information</AccordionTrigger>
+                  <AccordionContent className="prose max-w-none text-muted-foreground">
+                      {product.additionalInfo.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                  </AccordionContent>
+              </AccordionItem>
+            )}
+             {product.usageDirections && (
+              <AccordionItem value="usage">
+                  <AccordionTrigger className="text-xl font-headline">Usage Directions</AccordionTrigger>
+                  <AccordionContent className="prose max-w-none text-muted-foreground">
+                      {product.usageDirections.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                  </AccordionContent>
+              </AccordionItem>
+             )}
         </Accordion>
       </div>
 
