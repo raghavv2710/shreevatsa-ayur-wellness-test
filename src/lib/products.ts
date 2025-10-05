@@ -1,9 +1,10 @@
+
 import type { Product } from './types';
 
 export const products: Product[] = [
   {
     id: 'prod_001',
-    name: 'AB Advance Stomach KARE Liquid',
+    name: 'AB ADVANCE STOMACH KARE LIQUID',
     description: 'An ayurvedic preparation with laxative, hepatoprotective, and detoxifying properties for overall wellness.',
     price: 15.99,
     imageId: 'stomach_kare_liquid',
@@ -25,7 +26,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod_003',
-    name: 'Ab advance eye care',
+    name: 'AB ADVANCE EYE CARE',
     description: 'A natural Ayurvedic eye drop to soothe tired eyes, relieve irritation, and maintain ocular hygiene.',
     price: 9.99,
     imageId: 'eye_care_drops',
@@ -47,7 +48,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod_005',
-    name: 'AB ADVANCE ANTI SMOKING + Herbal Tea',
+    name: 'AB ADVANCE ANTI SMOKING + HERBAL TEA',
     description: 'A special herbal tea designed to help relax the mind and reduce the urge to smoke naturally.',
     price: 12.49,
     imageId: 'anti_smoking_tea',
@@ -58,7 +59,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod_006',
-    name: 'AB ADVANCE ORTHO KARE POWDER & TABLET',
+    name: 'AB ADVANCE ORTHO KARE POWDER & ORTHO KARE TABLET',
     description: 'A super effective Ayurvedic formulation to help relieve pain and swelling in joints and muscles.',
     price: 28.99,
     imageId: 'ortho_kare_combo',
@@ -69,7 +70,7 @@ export const products: Product[] = [
   },
   {
     id: 'prod_007',
-    name: 'AB ADVANCE PILES KARE X PLUS CAPSULE & POWDER',
+    name: 'AB ADVANCE PILES KARE X PLUS CAPSULE & PILES KARE POWDER',
     description: 'An advanced formulation designed to cure piles and related symptoms like bleeding, itching, and pain.',
     price: 22.75,
     imageId: 'piles_kare_combo',
@@ -123,3 +124,5 @@ export const products: Product[] = [
     usageDirections: 'Drink 60ml before bedtime, followed by warm water.'
   }
 ];
+
+    
