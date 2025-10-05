@@ -29,7 +29,7 @@ export default function RootLayout({
           <CartProvider>
             <div className="relative flex min-h-screen flex-col">
               <Header />
-              <main className="flex-1">{children}</main>
+              <main className="flex-1 pt-16 sm:pt-20 lg:pt-24">{children}</main>
               <Footer />
             </div>
             <Toaster />
