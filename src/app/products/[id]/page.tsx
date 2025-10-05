@@ -7,7 +7,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Card } from '@/components/ui/card';
 import AddToCart from '@/components/cart/AddToCart';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Separator } from '@/components/ui/separator';
 import { ShieldCheck, Truck, Lock } from 'lucide-react';
 import type { Product } from '@/lib/types';
@@ -76,33 +75,33 @@ export default function ProductPage() {
         </div>
       </div>
 
-      <div className="mt-16">
-        <Accordion type="single" collapsible defaultValue="description" className="w-full">
-            {product.longDescription && (
-              <AccordionItem value="description">
-                  <AccordionTrigger className="text-xl font-headline">Description</AccordionTrigger>
-                  <AccordionContent className="prose max-w-none text-muted-foreground">
-                      {product.longDescription.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-                  </AccordionContent>
-              </AccordionItem>
-            )}
-            {product.additionalInfo && (
-              <AccordionItem value="additional-info">
-                  <AccordionTrigger className="text-xl font-headline">Additional Information</AccordionTrigger>
-                  <AccordionContent className="prose max-w-none text-muted-foreground">
-                      {product.additionalInfo.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-                  </AccordionContent>
-              </AccordionItem>
-            )}
-             {product.usageDirections && (
-              <AccordionItem value="usage">
-                  <AccordionTrigger className="text-xl font-headline">Usage Directions</AccordionTrigger>
-                  <AccordionContent className="prose max-w-none text-muted-foreground">
-                      {product.usageDirections.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-                  </AccordionContent>
-              </AccordionItem>
-             )}
-        </Accordion>
+      <div className="mt-16 space-y-12">
+        {product.longDescription && (
+          <section>
+            <h2 className="font-headline text-3xl font-semibold mb-4 text-primary">Description</h2>
+            <div className="prose max-w-none text-muted-foreground">
+              {product.longDescription.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
+          </section>
+        )}
+
+        {product.additionalInfo && (
+           <section>
+            <h2 className="font-headline text-3xl font-semibold mb-4 text-primary">Key Benefits</h2>
+             <div className="prose max-w-none text-muted-foreground">
+                {product.additionalInfo.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+             </div>
+          </section>
+        )}
+
+         {product.usageDirections && (
+           <section>
+            <h2 className="font-headline text-3xl font-semibold mb-4 text-primary">Usage Directions</h2>
+            <div className="prose max-w-none text-muted-foreground">
+                {product.usageDirections.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            </div>
+          </section>
+         )}
       </div>
 
       <Separator className="my-16" />
