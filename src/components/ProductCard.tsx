@@ -12,7 +12,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <Card className="overflow-hidden">
-      <Link href={`/products/${product.id}`}>
+      <Link href={`/products/${product.slug}`}>
         <CardHeader className="p-0">
           <div className="relative h-64 w-full">
             <Image

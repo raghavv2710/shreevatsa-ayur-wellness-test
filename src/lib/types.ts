@@ -3,6 +3,7 @@ import type { User as FirebaseUser } from 'firebase/auth';
 
 export type Product = {
   id: string;
+  slug: string;
   name: string;
   description: string;
   price: number;
@@ -29,6 +30,7 @@ export interface AppUser extends FirebaseUser {
   pincode?: string;
   phone?: string;
 };
+
 
 
 

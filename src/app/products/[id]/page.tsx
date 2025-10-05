@@ -18,17 +18,36 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel"
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 
 export default function ProductPage() {
   const params = useParams();
   const { id } = params;
 
-  const product = products.find((p) => p.id === id);
-  const suggestedProducts = products.filter((p) => p.id !== id).slice(0, 4);
+  const product = products.find((p) => p.slug === id);
+  
   const [api, setApi] = useState<any>()
   const [current, setCurrent] = useState(0)
+
+  useEffect(() => {
+    if (!api) {
+      return
+    }
+ 
+    setCurrent(api.selectedScrollSnap())
+ 
+    const handleSelect = () => {
+      setCurrent(api.selectedScrollSnap())
+    }
+
+    api.on("select", handleSelect)
+ 
+    return () => {
+      api.off("select", handleSelect)
+    }
+  }, [api])
+
 
   if (!product) {
     return (
@@ -37,6 +56,8 @@ export default function ProductPage() {
       </div>
     );
   }
+
+  const suggestedProducts = products.filter((p) => p.id !== product.id).slice(0, 4);
 
   const productImages = product.imageIds.map(imageId => {
     const placeholder = PlaceHolderImages.find((p) => p.id === imageId);
@@ -167,7 +188,7 @@ export default function ProductPage() {
               const placeholder = PlaceHolderImages.find(img => img.id === p.imageIds[0]);
               const imageUrl = placeholder?.imageUrl ?? `https://picsum.photos/seed/${p.id}/400/400`;
               return (
-                <Link key={p.id} href={`/products/${p.id}`} className="group">
+                <Link key={p.id} href={`/products/${p.slug}`} className="group">
                   <Card className="overflow-hidden h-full flex flex-col">
                     <div className="relative h-64 w-full">
                       <Image

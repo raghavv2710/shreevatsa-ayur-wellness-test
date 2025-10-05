@@ -1,7 +1,7 @@
 
 import type { Product } from './types';
 
-export const products: Product[] = [
+const productsData: Omit<Product, 'slug'>[] = [
   {
     id: 'prod_001',
     name: 'AB ADVANCE STOMACH KARE LIQUID',
@@ -123,4 +123,18 @@ export const products: Product[] = [
     additionalInfo: 'Rejuvenate your digestive system with these cleansing benefits:\n* Complete Gut Cleanse: Pushes toxins out of the gut through gentle purgation.\n* Relieves Bloating & Gas: Effectively tackles bloating, gas, and constipation for immediate comfort.\n* Boosts Immunity & Metabolism: Improves gut health, which is central to a strong immune system and efficient metabolism.',
     usageDirections: 'For a gentle overnight cleanse, drink 60ml before bedtime, followed by a glass of warm water.'
   }
-]
+];
+
+function createSlug(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '') // remove special characters
+    .trim()
+    .replace(/\s+/g, '-') // replace spaces with hyphens
+    .replace(/-+/g, '-'); // remove consecutive hyphens
+}
+
+export const products: Product[] = productsData.map(product => ({
+  ...product,
+  slug: createSlug(product.name),
+}));
