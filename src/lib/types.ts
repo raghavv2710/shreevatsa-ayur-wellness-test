@@ -6,8 +6,8 @@ export type Product = {
   name: string;
   description: string;
   price: number;
-  imageId: string;
-  imageHint: string;
+  imageIds: string[];
+  imageHints: string[];
   longDescription?: string;
   additionalInfo?: string;
   usageDirections?: string;
@@ -29,6 +29,7 @@ export interface AppUser extends FirebaseUser {
   pincode?: string;
   phone?: string;
 };
+
 
 
 

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useCart } from '@/context/CartContext';
@@ -5,7 +6,7 @@ import type { Product } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { PlusIcon, MinusIcon, ShoppingCartIcon } from 'lucide-react';
 
-export default function AddToCart({ product }: { product: Product }) {
+export default function AddToCart({ product }: { product: Product & { imageId: string, imageHint: string } }) {
   const { cart, addToCart, updateQuantity, isInCart } = useCart();
 
   const cartItem = cart.find((item) => item.productId === product.id);

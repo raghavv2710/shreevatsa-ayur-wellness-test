@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -5,11 +6,20 @@ import { products } from '@/lib/products';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Card } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import AddToCart from '@/components/cart/AddToCart';
 import { Separator } from '@/components/ui/separator';
 import { ShieldCheck, Truck, Lock } from 'lucide-react';
 import type { Product } from '@/lib/types';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
 export default function ProductPage() {
   const params = useParams();
@@ -17,6 +27,8 @@ export default function ProductPage() {
 
   const product = products.find((p) => p.id === id);
   const suggestedProducts = products.filter((p) => p.id !== id).slice(0, 4);
+  const [api, setApi] = useState<any>()
+  const [current, setCurrent] = useState(0)
 
   if (!product) {
     return (
@@ -26,23 +38,61 @@ export default function ProductPage() {
     );
   }
 
-  const placeholder = PlaceHolderImages.find((p) => p.id === product.imageId);
-  const imageUrl = placeholder?.imageUrl ?? 'https://picsum.photos/seed/product/800/600';
+  const productImages = product.imageIds.map(imageId => {
+    const placeholder = PlaceHolderImages.find((p) => p.id === imageId);
+    return {
+      id: imageId,
+      url: placeholder?.imageUrl ?? 'https://picsum.photos/seed/product/800/600',
+      hint: placeholder?.imageHint ?? 'product image'
+    }
+  })
 
   return (
     <div className="container mx-auto px-4 py-12 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-        <Card className="overflow-hidden">
-          <div className="relative aspect-square w-full">
-            <Image
-              src={imageUrl}
-              alt={product.name}
-              fill
-              className="object-cover"
-              data-ai-hint={product.imageHint}
-            />
+        
+        <div className="flex flex-col gap-4">
+          <Carousel setApi={setApi} className="w-full">
+            <CarouselContent>
+              {productImages.map((img, index) => (
+                <CarouselItem key={index}>
+                  <Card className="overflow-hidden">
+                    <div className="relative aspect-square w-full">
+                      <Image
+                        src={img.url}
+                        alt={`${product.name} image ${index + 1}`}
+                        fill
+                        className="object-cover"
+                        data-ai-hint={img.hint}
+                      />
+                    </div>
+                  </Card>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="left-4" />
+            <CarouselNext className="right-4" />
+          </Carousel>
+          <div className="flex justify-center gap-2">
+            {productImages.map((img, index) => (
+              <button
+                key={index}
+                onClick={() => api?.scrollTo(index)}
+                className={cn(
+                  "h-20 w-20 rounded-md overflow-hidden relative border-2 transition-colors",
+                  current === index ? "border-primary" : "border-transparent"
+                )}
+              >
+                <Image
+                  src={img.url}
+                  alt={`Thumbnail ${index + 1}`}
+                  fill
+                  className="object-cover"
+                />
+              </button>
+            ))}
           </div>
-        </Card>
+        </div>
         
         <div className="flex flex-col justify-center">
           <h1 className="font-headline text-4xl lg:text-5xl font-bold text-primary">{product.name}</h1>
@@ -55,7 +105,7 @@ export default function ProductPage() {
           </div>
 
           <div className="mt-8">
-            <AddToCart product={product} />
+            <AddToCart product={{...product, imageId: product.imageIds[0], imageHint: product.imageHints[0]}} />
           </div>
 
           <div className="mt-8 space-y-3 text-sm text-muted-foreground">
@@ -92,7 +142,7 @@ export default function ProductPage() {
                 {product.additionalInfo.split('\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
              </div>
           </section>
-        )}
+         )}
 
          {product.usageDirections && (
            <section>
@@ -114,7 +164,7 @@ export default function ProductPage() {
         </section>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {suggestedProducts.map((p) => {
-              const placeholder = PlaceHolderImages.find(img => img.id === p.imageId);
+              const placeholder = PlaceHolderImages.find(img => img.id === p.imageIds[0]);
               const imageUrl = placeholder?.imageUrl ?? `https://picsum.photos/seed/${p.id}/400/400`;
               return (
                 <Link key={p.id} href={`/products/${p.id}`} className="group">
@@ -125,7 +175,7 @@ export default function ProductPage() {
                         alt={p.name}
                         fill
                         className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        data-ai-hint={p.imageHint}
+                        data-ai-hint={p.imageHints[0]}
                       />
                     </div>
                     <div className="p-4 flex-1 flex flex-col">

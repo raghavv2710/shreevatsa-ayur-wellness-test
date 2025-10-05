@@ -7,7 +7,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 export default function ProductCard({ product }: { product: Product }) {
-  const placeholder = PlaceHolderImages.find((p) => p.id === product.imageId);
+  const placeholder = PlaceHolderImages.find((p) => p.id === product.imageIds[0]);
   const imageUrl = placeholder?.imageUrl ?? `https://picsum.photos/seed/${product.id}/400/400`;
 
   return (
@@ -20,7 +20,7 @@ export default function ProductCard({ product }: { product: Product }) {
               alt={product.name}
               fill
               className="object-cover"
-              data-ai-hint={product.imageHint}
+              data-ai-hint={product.imageHints[0]}
             />
           </div>
         </CardHeader>
@@ -30,7 +30,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </CardContent>
       </Link>
       <CardFooter className="p-4 pt-0">
-        <AddToCart product={product} />
+        <AddToCart product={{...product, imageId: product.imageIds[0], imageHint: product.imageHints[0]}} />
       </CardFooter>
     </Card>
   );
