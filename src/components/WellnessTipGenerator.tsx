@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { WandSparkles, ShoppingCart, Info } from 'lucide-react';
+import { WandSparkles, ShoppingCart, Info, HeartPulse, ShieldCheck, Leaf } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -124,35 +124,52 @@ export default function WellnessTipGenerator() {
       )}
 
       {generatedContent && !isLoading &&(
-        <Card className="bg-card/50">
-          <CardContent className="p-6">
-            <h2 className="font-headline text-3xl font-bold text-primary mb-4">{generatedContent.title}</h2>
-            
-            <section className="mb-6">
-                <h3 className="font-headline text-2xl font-semibold mb-2">Understanding the Cause</h3>
-                <p className="text-muted-foreground">{generatedContent.causation}</p>
-            </section>
+        <div className="space-y-6">
+            <div className="text-center">
+                 <h2 className="font-headline text-3xl font-bold text-primary">{generatedContent.title}</h2>
+            </div>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 font-headline text-2xl">
+                        <HeartPulse />
+                        Understanding the Cause
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                     <p className="text-muted-foreground">{generatedContent.causation}</p>
+                </CardContent>
+            </Card>
 
-            <section className="mb-6">
-                <h3 className="font-headline text-2xl font-semibold mb-2">Home Remedies & Care</h3>
-                <ul className="list-disc list-inside text-muted-foreground space-y-1">
-                    {generatedContent.remedies.split('\n').map((item, index) => item.trim() && <li key={index}>{item.replace(/^-/, '').trim()}</li>)}
-                </ul>
-            </section>
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 font-headline text-2xl">
+                       <Leaf />
+                        Home Remedies & Care
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <ul className="list-disc list-inside text-muted-foreground space-y-2">
+                        {generatedContent.remedies.split('\n').map((item, index) => item.trim() && <li key={index}>{item.replace(/^-/, '').trim()}</li>)}
+                    </ul>
+                </CardContent>
+            </Card>
             
-            <Separator className="my-6" />
-
-            <section className="mb-6">
-                 <h3 className="font-headline text-2xl font-semibold mb-4 text-accent">Product Recommendations</h3>
-                 <div className="space-y-4">
+            <Card className="bg-primary/5 border-primary/20">
+                 <CardHeader>
+                    <CardTitle className="flex items-center gap-2 font-headline text-2xl text-accent">
+                        <ShieldCheck />
+                        Product Recommendations
+                    </CardTitle>
+                </CardHeader>
+                 <CardContent className="space-y-4">
                      {generatedContent.productSuggestions.map(suggestion => (
-                         <Card key={suggestion.slug} className="bg-background">
-                            <CardContent className="p-4 flex flex-col sm:flex-row gap-4">
+                         <Card key={suggestion.slug} className="bg-background shadow-md">
+                            <CardContent className="p-4 flex flex-col sm:flex-row items-center gap-4">
                                 <div className="flex-grow">
-                                    <h4 className="font-bold text-lg">{suggestion.name}</h4>
+                                    <h4 className="font-bold text-lg text-primary">{suggestion.name}</h4>
                                     <p className="text-sm text-muted-foreground mt-1">{suggestion.reason}</p>
                                 </div>
-                                <div className="flex-shrink-0">
+                                <div className="flex-shrink-0 mt-3 sm:mt-0">
                                      <Button asChild>
                                         <Link href={`/products/${suggestion.slug}`}>
                                             <ShoppingCart className="mr-2 h-4 w-4" />
@@ -163,19 +180,20 @@ export default function WellnessTipGenerator() {
                             </CardContent>
                          </Card>
                      ))}
-                 </div>
-            </section>
+                 </CardContent>
+            </Card>
 
-            <section className="mt-6 text-center bg-accent/10 p-4 rounded-lg">
-                <Info className="mx-auto h-8 w-8 text-accent mb-2" />
-                 <p className="text-accent-foreground font-semibold">{generatedContent.cta}</p>
-                 <Button asChild variant="link" className="mt-2">
-                     <Link href="/contact">Contact Us</Link>
-                 </Button>
-            </section>
+            <Card className="text-center bg-muted/50">
+                <CardContent className="p-6">
+                    <Info className="mx-auto h-8 w-8 text-primary mb-3" />
+                     <p className="text-foreground font-semibold max-w-2xl mx-auto">{generatedContent.cta}</p>
+                     <Button asChild variant="link" className="mt-2 text-lg">
+                         <Link href="/contact">Contact Us For More</Link>
+                     </Button>
+                </CardContent>
+            </Card>
 
-          </CardContent>
-        </Card>
+        </div>
       )}
     </div>
   );
