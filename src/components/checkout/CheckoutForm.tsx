@@ -79,12 +79,14 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   
   const handlePincodeVerify = async () => {
     const pincode = form.getValues('pincode');
-    const pincodeFieldState = form.getFieldState('pincode');
+    
+    // Manually trigger validation for the pincode field
+    const isValid = await form.trigger('pincode');
 
-    if (!pincode || pincodeFieldState.invalid) {
+    if (!isValid) {
         toast({
             title: 'Invalid Pincode',
-            description: 'Please enter a valid 6-digit pincode first.',
+            description: form.getFieldState('pincode').error?.message || 'Please enter a valid 6-digit pincode first.',
             variant: 'destructive',
         });
         return;
@@ -109,7 +111,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
         form.setError('pincode', { type: 'manual', message: 'This pincode is not serviceable.' });
         toast({
             title: 'Invalid Pincode',
-            description: 'The entered pincode could not be found.',
+            description: 'The entered pincode could not be found or is not serviceable.',
             variant: 'destructive',
         });
     }
