@@ -6,14 +6,12 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { statesOfIndia } from '@/lib/states';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getPincodeDetails } from '@/lib/pincode-db';
-import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
   firstName: z.string().min(2, { message: 'First name must be at least 2 characters.' }),
@@ -37,9 +35,8 @@ interface CheckoutFormProps {
 export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   const { user } = useAuth();
   const pathname = usePathname();
-  const { toast } = useToast();
-  const [isVerifyingPincode, setIsVerifyingPincode] = useState(false);
-  const [isPincodeVerified, setIsPincodeVerified] = useState(false);
+  const autocompleteInputRef = useRef<HTMLInputElement | null>(null);
+  const autocompleteInstanceRef = useRef<google.maps.places.Autocomplete | null>(null);
   
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(formSchema),
@@ -71,59 +68,50 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
         state: user.state || '',
         pincode: user.pincode || '',
       });
-      if (user.pincode && user.city && user.state) {
-        setIsPincodeVerified(true);
-      }
     }
   }, [user, form]);
   
-  const handlePincodeVerify = async () => {
-    const pincode = form.getValues('pincode');
-    
-    // Manually trigger validation for the pincode field
-    const isValid = await form.trigger('pincode');
+  const handlePlaceChanged = () => {
+    const place = autocompleteInstanceRef.current?.getPlace();
+    if (!place || !place.address_components) return;
 
-    if (!isValid) {
-        toast({
-            title: 'Invalid Pincode',
-            description: form.getFieldState('pincode').error?.message || 'Please enter a valid 6-digit pincode first.',
-            variant: 'destructive',
-        });
-        return;
+    const getAddressComponent = (type: string) => {
+      return place.address_components?.find(c => c.types.includes(type))?.long_name || '';
     }
-    
-    setIsVerifyingPincode(true);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    const details = getPincodeDetails(pincode);
-    
-    setIsVerifyingPincode(false);
-    if (details) {
-        form.setValue('city', details.city, { shouldValidate: true });
-        form.setValue('state', details.state, { shouldValidate: true });
-        setIsPincodeVerified(true);
-        toast({
-            title: 'Pincode Verified',
-            description: `City and State have been set to ${details.city}, ${details.state}.`,
-        });
-    } else {
-        setIsPincodeVerified(false);
-        form.setError('pincode', { type: 'manual', message: 'This pincode is not serviceable.' });
-        toast({
-            title: 'Invalid Pincode',
-            description: 'The entered pincode could not be found or is not serviceable.',
-            variant: 'destructive',
-        });
-    }
+
+    const streetNumber = getAddressComponent('street_number');
+    const route = getAddressComponent('route');
+
+    form.setValue('addressLine1', `${streetNumber} ${route}`.trim());
+    form.setValue('city', getAddressComponent('locality') || getAddressComponent('administrative_area_level_2'));
+    form.setValue('state', getAddressComponent('administrative_area_level_1'));
+    form.setValue('pincode', getAddressComponent('postal_code'));
+
+    // Trigger validation for the fields that were programmatically changed
+    form.trigger(['addressLine1', 'city', 'state', 'pincode']);
   };
 
-  const handlePincodeChange = () => {
-    if(isPincodeVerified) {
-        setIsPincodeVerified(false);
-        form.setValue('city', '');
-        form.setValue('state', '');
+  useEffect(() => {
+    if (window.google && autocompleteInputRef.current) {
+        autocompleteInstanceRef.current = new google.maps.places.Autocomplete(
+            autocompleteInputRef.current,
+            {
+                componentRestrictions: { country: 'in' },
+                fields: ['address_components', 'geometry'],
+                types: ['address'],
+            }
+        );
+        autocompleteInstanceRef.current.addListener('place_changed', handlePlaceChanged);
     }
-  }
+
+    // Cleanup listener on component unmount
+    return () => {
+        if (autocompleteInstanceRef.current) {
+            google.maps.event.clearInstanceListeners(autocompleteInstanceRef.current);
+        }
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const { isSubmitting } = form.formState;
 
@@ -212,7 +200,10 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
             <FormItem>
               <FormLabel>Address Line 1</FormLabel>
               <FormControl>
-                <Input placeholder="House no, Building, Street" {...field} />
+                <Input placeholder="House no, Building, Street" {...field} ref={el => {
+                    field.ref(el);
+                    autocompleteInputRef.current = el;
+                }}/>
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -232,29 +223,20 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
           )}
         />
         
-        <FormField
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
             control={form.control}
             name="pincode"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Pincode</FormLabel>
-                <div className="flex gap-2 items-center">
                     <FormControl>
-                      <Input placeholder="e.g., 560001" {...field} onChange={(e) => {
-                          field.onChange(e);
-                          handlePincodeChange();
-                      }} />
+                      <Input placeholder="e.g., 560001" {...field} />
                     </FormControl>
-                    <Button type="button" onClick={handlePincodeVerify} disabled={isVerifyingPincode || isPincodeVerified}>
-                        {isVerifyingPincode ? <Loader2 className="h-4 w-4 animate-spin" /> : isPincodeVerified ? <CheckCircle className="h-4 w-4 text-green-500" /> : 'Verify'}
-                    </Button>
-                </div>
                 <FormMessage />
               </FormItem>
             )}
           />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="city"
@@ -262,19 +244,20 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
               <FormItem>
                 <FormLabel>City</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g., Bengaluru" {...field} readOnly={isPincodeVerified} />
+                  <Input placeholder="e.g., Bengaluru" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
+        </div>
            <FormField
             control={form.control}
             name="state"
             render={({ field }) => (
               <FormItem>
                 <FormLabel>State</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value} disabled={isPincodeVerified}>
+                <Select onValueChange={field.onChange} value={field.value}>
                   <FormControl>
                     <SelectTrigger>
                       <SelectValue placeholder="Select a state" />
@@ -290,13 +273,9 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
               </FormItem>
             )}
           />
-        </div>
         
-        <Button type="submit" className="w-full" disabled={isSubmitting || !isPincodeVerified}>
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : 
-           !isPincodeVerified ? <><AlertCircle className="mr-2 h-4 w-4" /> Please verify pincode</> :
-           buttonText
-          }
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : buttonText}
         </Button>
       </form>
     </Form>
