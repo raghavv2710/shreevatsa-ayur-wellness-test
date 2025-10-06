@@ -11,8 +11,8 @@ export default function ProductCard({ product }: { product: Product }) {
   const imageUrl = placeholder?.imageUrl ?? `https://picsum.photos/seed/${product.id}/400/400`;
 
   return (
-    <Card className="overflow-hidden">
-      <Link href={`/products/${product.slug}`}>
+    <Card className="overflow-hidden flex flex-col">
+      <Link href={`/products/${product.slug}`} className="flex flex-col flex-grow">
         <CardHeader className="p-0">
           <div className="relative h-64 w-full">
             <Image
@@ -24,7 +24,7 @@ export default function ProductCard({ product }: { product: Product }) {
             />
           </div>
         </CardHeader>
-        <CardContent className="p-4">
+        <CardContent className="p-4 flex-grow">
           <CardTitle className="font-headline text-xl">{product.name}</CardTitle>
           <p className="mt-2 text-lg font-semibold">₹{product.price.toFixed(2)}</p>
         </CardContent>
