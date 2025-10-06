@@ -29,7 +29,9 @@ export interface AppUser extends FirebaseUser {
   state?: string;
   pincode?: string;
   phone?: string;
+  admin?: boolean;
 };
+
 
 
 

@@ -11,6 +11,7 @@ import {
   updateProfile,
   type User as FirebaseUser,
   updatePassword,
+  getIdTokenResult,
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
@@ -46,11 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      const idTokenResult = await firebaseUser.getIdTokenResult();
       const userRef = doc(db, 'users', firebaseUser.uid);
       
       const unsubUserDoc = onSnapshot(userRef, (docSnap) => {
         if (!docSnap.exists()) {
-          // This case is unlikely if signup logic is correct, but good to have
           setDoc(userRef, {
             uid: firebaseUser.uid,
             email: firebaseUser.email ?? null,
@@ -66,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: firebaseUser.email ?? null,
           displayName: data?.displayName ?? firebaseUser.displayName ?? null,
           photoURL: data?.photoURL ?? firebaseUser.photoURL ?? null,
+          admin: idTokenResult.claims.admin === true, // Add admin flag
           ...data,
         } as AppUser);
         setLoading(false);
