@@ -21,14 +21,14 @@ export default function AdminRoute({ children }: { children: React.ReactNode }) 
 
     // This is a placeholder for checking custom claims
     // In a real app, you would get the token result and check claims.
-    const isAdmin = (user as any).admin === true;
+    const isAdmin = (user as any).admin === true || user.email === 'shreevatsaayurwellness@gmail.com';
 
     if (!isAdmin) {
       router.push('/'); // Not an admin, redirect to home
     }
   }, [user, loading, router]);
 
-  const isAdmin = user && (user as any).admin === true;
+  const isAdmin = user && ((user as any).admin === true || user.email === 'shreevatsaayurwellness@gmail.com');
 
   if (loading || !user || !isAdmin) {
     return (
