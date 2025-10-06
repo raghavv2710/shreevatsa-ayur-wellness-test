@@ -8,6 +8,7 @@ import {
   LogOut,
   Menu,
   X,
+  LayoutDashboard,
 } from 'lucide-react';
 import Logo from './Logo';
 import { Button } from './ui/button';
@@ -28,7 +29,7 @@ import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
-const navLinks = [
+const baseNavLinks = [
   { href: '/', label: 'Home' },
   { href: '/products', label: 'Products' },
   { href: '/about', label: 'About Us' },
@@ -42,6 +43,13 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [visible, setVisible] = useState(true);
   const pathname = usePathname();
+
+  const isAdmin = user?.email === 'shreevatsaayurwellness@gmail.com';
+
+  const navLinks = isAdmin
+    ? [...baseNavLinks.slice(0, 3), { href: '/admin', label: 'Dashboard' }, ...baseNavLinks.slice(3)]
+    : baseNavLinks;
+
 
   // Auto-hide header on scroll
   useEffect(() => {
@@ -152,6 +160,14 @@ const Header = () => {
                     </div>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  {isAdmin && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin">
+                        <LayoutDashboard className="mr-2 h-4 w-4" />
+                        <span>Dashboard</span>
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
                       <UserIcon className="mr-2 h-4 w-4" />

@@ -2,11 +2,8 @@
 
 import Link from 'next/link';
 import Logo from './Logo';
-import { useAuth } from '@/context/AuthContext';
 
 export default function Footer() {
-  const { user } = useAuth();
-  const isAdmin = user?.email === 'shreevatsaayurwellness@gmail.com';
 
   return (
     <footer className="bg-secondary text-secondary-foreground">
@@ -54,7 +51,6 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} Shreevatsa Ayur Wellness. All rights reserved.
           </p>
           <div className="flex space-x-4 mt-4 sm:mt-0">
-            {isAdmin && <Link href="/admin" className="text-sm text-muted-foreground hover:text-primary">Admin</Link>}
             <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Privacy Policy</Link>
             <Link href="#" className="text-sm text-muted-foreground hover:text-primary">Terms of Service</Link>
           </div>
