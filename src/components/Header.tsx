@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -47,9 +48,12 @@ const Header = () => {
   const isAdmin = user?.email === 'shreevatsaayurwellness@gmail.com';
 
   const navLinks = isAdmin
-    ? [...baseNavLinks.slice(0, 3), { href: '/admin', label: 'Dashboard' }, ...baseNavLinks.slice(3)]
+    ? [
+        ...baseNavLinks.slice(0, 3),
+        { href: '/admin', label: 'Dashboard' },
+        ...baseNavLinks.slice(3),
+      ]
     : baseNavLinks;
-
 
   // Auto-hide header on scroll
   useEffect(() => {
