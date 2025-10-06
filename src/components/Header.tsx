@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -55,16 +54,15 @@ const Header = () => {
       ]
     : baseNavLinks;
 
-  // Auto-hide header on scroll
   useEffect(() => {
     let lastScrollY = window.scrollY;
 
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       if (currentScrollY > lastScrollY && currentScrollY > 80) {
-        setVisible(false); // hide when scrolling down
+        setVisible(false);
       } else {
-        setVisible(true); // show when scrolling up
+        setVisible(true);
       }
       lastScrollY = currentScrollY;
     };
@@ -81,23 +79,37 @@ const Header = () => {
           visible ? 'translate-y-0' : '-translate-y-full'
         )}
       >
-        <div className="container flex h-16 sm:h-20 lg:h-24 items-center justify-between px-3 sm:px-6 md:px-10">
-          {/* Logo + Brand */}
-          <Link href="/" className="flex items-center space-x-2 sm:space-x-3">
-            <Logo className="w-10 h-10 sm:w-14 sm:h-14 lg:w-20 lg:h-20" />
-            <span className="font-bold font-headline text-base sm:text-2xl lg:text-3xl text-gray-900 leading-tight transition-all duration-300">
-              Shreevatsa Ayur Wellness
-            </span>
-          </Link>
+        {/* Balanced Grid Layout */}
+        <div className="grid grid-cols-3 items-center h-16 sm:h-20 lg:h-24 px-3 sm:px-6 md:px-10 lg:px-16 xl:px-20 2xl:px-28 w-full">
+          
+          {/* Left: Logo + Brand */}
+          <div className="flex items-center min-w-0">
+            <Link
+              href="/"
+              className="flex items-center space-x-2 sm:space-x-3 min-w-0"
+            >
+              <Logo className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 flex-shrink-0" />
+              <span
+                className="
+                  font-bold font-headline text-gray-900 leading-tight 
+                  text-sm sm:text-xl md:text-2xl lg:text-3xl 
+                  break-words max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] xl:max-w-[400px] 
+                  line-clamp-2 text-balance
+                "
+              >
+                Shreevatsa Ayur Wellness
+              </span>
+            </Link>
+          </div>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex flex-1 justify-center items-center space-x-5 lg:space-x-8 text-sm sm:text-base lg:text-lg font-medium">
+          {/* Center: Nav Links */}
+          <nav className="hidden md:flex justify-center items-center flex-wrap gap-x-4 lg:gap-x-8 text-sm sm:text-base lg:text-lg font-medium">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'transition-colors hover:text-primary duration-200',
+                  'transition-colors hover:text-primary duration-200 whitespace-nowrap',
                   pathname === link.href
                     ? 'text-primary font-semibold'
                     : 'text-gray-700'
@@ -108,8 +120,8 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Actions */}
-          <div className="flex items-center space-x-2 sm:space-x-3 md:space-x-4">
+          {/* Right: Cart + Auth */}
+          <div className="flex items-center justify-end space-x-1 sm:space-x-2 md:space-x-4 flex-shrink-0">
             {/* Cart */}
             <SheetTrigger asChild>
               <Button
@@ -210,7 +222,6 @@ const Header = () => {
               </SheetTrigger>
               <SheetContent side="left" className="p-0">
                 <div className="flex flex-col h-full">
-                  {/* Mobile Header */}
                   <div className="flex items-center justify-between border-b px-4 py-3">
                     <Link
                       href="/"
@@ -227,7 +238,6 @@ const Header = () => {
                     </SheetClose>
                   </div>
 
-                  {/* Mobile Nav */}
                   <nav className="flex flex-col space-y-3 mt-5 px-4 text-base sm:text-lg">
                     {navLinks.map((link) => (
                       <Link
@@ -235,7 +245,7 @@ const Header = () => {
                         href={link.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className={cn(
-                          'transition-colors hover:text-primary',
+                          'transition-colors hover:text-primary whitespace-nowrap',
                           pathname === link.href
                             ? 'text-primary font-semibold'
                             : 'text-gray-700'
@@ -246,7 +256,6 @@ const Header = () => {
                     ))}
                   </nav>
 
-                  {/* Mobile Login */}
                   <div className="mt-auto px-4 pb-6">
                     {!user && !loading && (
                       <Link href="/login">

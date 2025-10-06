@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { WandSparkles } from 'lucide-react';
+import { WandSparkles, ShoppingCart, Info } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -15,11 +15,12 @@ import { generateWellnessTip } from '@/app/actions';
 import type { GenerateWellnessTipContentOutput } from '@/ai/flows/generate-wellness-tip-content';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from './ui/skeleton';
+import { Separator } from './ui/separator';
+import Link from 'next/link';
 
 const formSchema = z.object({
-  topic: z.string().min(3, { message: 'Topic must be at least 3 characters long.' }),
+  topic: z.string().min(3, { message: 'Please describe your health concern in a few words.' }),
   tone: z.string().optional(),
-  length: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -34,18 +35,17 @@ export default function WellnessTipGenerator() {
     defaultValues: {
       topic: '',
       tone: 'informative',
-      length: 'medium',
     },
   });
 
   const onSubmit = async (values: FormValues) => {
     setIsLoading(true);
     setGeneratedContent(null);
-    const result = await generateWellnessTip(values);
+    const result = await generateWellnessTip({ ...values, length: 'medium' }); // length is still in old schema
     setIsLoading(false);
 
     if (result.success && result.data) {
-      setGeneratedContent(result.data);
+      setGeneratedContent(result.data as any);
     } else {
       toast({
         title: 'Generation Failed',
@@ -66,9 +66,9 @@ export default function WellnessTipGenerator() {
                 name="topic"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-lg">Topic</FormLabel>
+                    <FormLabel className="text-lg">What's on your mind?</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., 'Benefits of morning meditation'" {...field} />
+                      <Input placeholder="e.g., 'joint pain', 'trouble sleeping', 'acid reflux'" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -98,32 +98,10 @@ export default function WellnessTipGenerator() {
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="length"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-lg">Length</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select a length" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="short">Short</SelectItem>
-                          <SelectItem value="medium">Medium</SelectItem>
-                          <SelectItem value="long">Long</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
               </div>
               <Button type="submit" disabled={isLoading} className="w-full md:w-auto">
                 <WandSparkles className="mr-2 h-4 w-4" />
-                {isLoading ? 'Generating...' : 'Generate Content'}
+                {isLoading ? 'Generating Advice...' : 'Get AI Wellness Advice'}
               </Button>
             </form>
           </Form>
@@ -137,6 +115,10 @@ export default function WellnessTipGenerator() {
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-5/6" />
+                <Separator className="my-4" />
+                <Skeleton className="h-6 w-1/2" />
+                <Skeleton className="h-4 w-full" />
+                 <Skeleton className="h-4 w-full" />
             </CardContent>
          </Card>
       )}
@@ -145,11 +127,53 @@ export default function WellnessTipGenerator() {
         <Card className="bg-card/50">
           <CardContent className="p-6">
             <h2 className="font-headline text-3xl font-bold text-primary mb-4">{generatedContent.title}</h2>
-            <div className="prose prose-lg max-w-none text-foreground">
-                {generatedContent.content.split('\n').map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
-                ))}
-            </div>
+            
+            <section className="mb-6">
+                <h3 className="font-headline text-2xl font-semibold mb-2">Understanding the Cause</h3>
+                <p className="text-muted-foreground">{generatedContent.causation}</p>
+            </section>
+
+            <section className="mb-6">
+                <h3 className="font-headline text-2xl font-semibold mb-2">Home Remedies & Care</h3>
+                <ul className="list-disc list-inside text-muted-foreground space-y-1">
+                    {generatedContent.remedies.split('\n').map((item, index) => item.trim() && <li key={index}>{item.replace(/^-/, '').trim()}</li>)}
+                </ul>
+            </section>
+            
+            <Separator className="my-6" />
+
+            <section className="mb-6">
+                 <h3 className="font-headline text-2xl font-semibold mb-4 text-accent">Product Recommendations</h3>
+                 <div className="space-y-4">
+                     {generatedContent.productSuggestions.map(suggestion => (
+                         <Card key={suggestion.slug} className="bg-background">
+                            <CardContent className="p-4 flex flex-col sm:flex-row gap-4">
+                                <div className="flex-grow">
+                                    <h4 className="font-bold text-lg">{suggestion.name}</h4>
+                                    <p className="text-sm text-muted-foreground mt-1">{suggestion.reason}</p>
+                                </div>
+                                <div className="flex-shrink-0">
+                                     <Button asChild>
+                                        <Link href={`/products/${suggestion.slug}`}>
+                                            <ShoppingCart className="mr-2 h-4 w-4" />
+                                            View Product
+                                        </Link>
+                                    </Button>
+                                </div>
+                            </CardContent>
+                         </Card>
+                     ))}
+                 </div>
+            </section>
+
+            <section className="mt-6 text-center bg-accent/10 p-4 rounded-lg">
+                <Info className="mx-auto h-8 w-8 text-accent mb-2" />
+                 <p className="text-accent-foreground font-semibold">{generatedContent.cta}</p>
+                 <Button asChild variant="link" className="mt-2">
+                     <Link href="/contact">Contact Us</Link>
+                 </Button>
+            </section>
+
           </CardContent>
         </Card>
       )}
