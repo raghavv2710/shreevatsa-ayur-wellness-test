@@ -19,8 +19,7 @@ export default function AdminRoute({ children }: { children: React.ReactNode }) 
       return;
     }
 
-    // This is a placeholder for checking custom claims
-    // In a real app, you would get the token result and check claims.
+    // Check if the user is the designated admin
     const isAdmin = user.email === 'shreevatsaayurwellness@gmail.com';
 
     if (!isAdmin) {
@@ -28,7 +27,7 @@ export default function AdminRoute({ children }: { children: React.ReactNode }) 
     }
   }, [user, loading, router]);
 
-  const isAdmin = user && (user.email === 'shreevatsaayurwellness@gmail.com');
+  const isAdmin = user && user.email === 'shreevatsaayurwellness@gmail.com';
 
   if (loading || !user || !isAdmin) {
     return (
