@@ -1,3 +1,4 @@
+
 // src/context/AuthContext.tsx
 'use client';
 
@@ -65,9 +66,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser({
           uid: firebaseUser.uid,
           email: firebaseUser.email ?? null,
-          displayName: data?.displayName ?? firebaseUser.displayName ?? null,
-          photoURL: data?.photoURL ?? firebaseUser.photoURL ?? null,
-          admin: idTokenResult.claims.admin === true, // Add admin flag
+          displayName: firebaseUser.displayName ?? null, // keep this for fallback
+          admin: idTokenResult.claims.admin === true,
+          // Spread all fields from firestore
           ...data,
         } as AppUser);
         setLoading(false);
@@ -159,18 +160,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const userRef = doc(db, 'users', user.uid);
       await updateDoc(userRef, {
-        displayName: shippingInfo.name, // Update displayName as well
+        firstName: shippingInfo.firstName,
+        middleName: shippingInfo.middleName,
+        lastName: shippingInfo.lastName,
+        displayName: `${shippingInfo.firstName} ${shippingInfo.lastName}`, // Update legacy displayName
+        email: shippingInfo.email,
         phone: shippingInfo.phone,
-        address: shippingInfo.address,
+        addressLine1: shippingInfo.addressLine1,
+        addressLine2: shippingInfo.addressLine2,
         city: shippingInfo.city,
         state: shippingInfo.state,
         pincode: shippingInfo.pincode,
       });
+       // Also update the profile on Firebase Auth itself
+      if (auth.currentUser) {
+        await updateProfile(auth.currentUser, {
+          displayName: `${shippingInfo.firstName} ${shippingInfo.lastName}`,
+        });
+      }
+
     } catch (error: any) {
       console.error("Error updating shipping info:", error);
       toast({
         title: 'Update Failed',
-        description: "Could not save your shipping details. Please try again.",
+        description: "Could not save your details. Please try again.",
         variant: 'destructive',
       });
       throw error;

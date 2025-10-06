@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useEffect, useState } from 'react';
@@ -17,9 +16,13 @@ import { getPincodeDetails } from '@/lib/pincode-db';
 import { useToast } from '@/hooks/use-toast';
 
 const formSchema = z.object({
-  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  firstName: z.string().min(2, { message: 'First name must be at least 2 characters.' }),
+  middleName: z.string().optional(),
+  lastName: z.string().min(2, { message: 'Last name must be at least 2 characters.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   phone: z.string().regex(/^[6-9]\d{9}$/, { message: 'Please enter a valid 10-digit Indian mobile number.' }),
-  address: z.string().min(10, { message: 'Address must be at least 10 characters.' }),
+  addressLine1: z.string().min(5, { message: 'Address must be at least 5 characters.' }),
+  addressLine2: z.string().optional(),
   pincode: z.string().regex(/^[1-9][0-9]{5}$/, { message: 'Please enter a valid 6-digit Indian pincode.' }),
   city: z.string().min(2, { message: 'City must be at least 2 characters.' }),
   state: z.string().min(2, { message: 'Please select a state.' }),
@@ -41,9 +44,13 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: '',
+      firstName: '',
+      middleName: '',
+      lastName: '',
+      email: '',
       phone: '',
-      address: '',
+      addressLine1: '',
+      addressLine2: '',
       city: '',
       state: '',
       pincode: '',
@@ -53,9 +60,13 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   useEffect(() => {
     if (user) {
       form.reset({
-        name: user.displayName || '',
+        firstName: user.firstName || user.displayName?.split(' ')[0] || '',
+        middleName: user.middleName || '',
+        lastName: user.lastName || user.displayName?.split(' ').slice(1).join(' ') || '',
+        email: user.email || '',
         phone: user.phone || '',
-        address: user.address || '',
+        addressLine1: user.addressLine1 || '',
+        addressLine2: user.addressLine2 || '',
         city: user.city || '',
         state: user.state || '',
         pincode: user.pincode || '',
@@ -80,7 +91,6 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
     }
     
     setIsVerifyingPincode(true);
-    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1000));
     
     const details = getPincodeDetails(pincode);
@@ -121,14 +131,86 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <FormField
+            control={form.control}
+            name="firstName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>First Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Your first name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="lastName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Last Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Your last name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+            control={form.control}
+            name="middleName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Middle Name (Optional)</FormLabel>
+                <FormControl>
+                  <Input placeholder="Your middle name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Email Address</FormLabel>
+                <FormControl>
+                    <Input placeholder="you@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+            <FormField
+            control={form.control}
+            name="phone"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Phone Number</FormLabel>
+                <FormControl>
+                    <Input placeholder="10-digit mobile number" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
+        </div>
+
         <FormField
           control={form.control}
-          name="name"
+          name="addressLine1"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Name</FormLabel>
+              <FormLabel>Address Line 1</FormLabel>
               <FormControl>
-                <Input placeholder="Your full name" {...field} />
+                <Input placeholder="House no, Building, Street" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -136,25 +218,12 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
         />
         <FormField
           control={form.control}
-          name="phone"
+          name="addressLine2"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Phone Number</FormLabel>
+              <FormLabel>Address Line 2 (Optional)</FormLabel>
               <FormControl>
-                <Input placeholder="10-digit mobile number" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="address"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Street Address</FormLabel>
-              <FormControl>
-                <Textarea placeholder="123 Wellness Lane, Apt 4B" {...field} />
+                <Input placeholder="Apartment, suite, unit, etc." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

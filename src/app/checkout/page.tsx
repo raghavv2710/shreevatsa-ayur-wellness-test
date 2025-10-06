@@ -52,7 +52,7 @@ export default function CheckoutPage() {
     if (step === 'confirmation') {
       clearCart();
     }
-  }, [step]);
+  }, [step, clearCart]);
 
   if (cart.length === 0 && step !== 'confirmation') {
     return (
@@ -85,9 +85,9 @@ export default function CheckoutPage() {
            <div className="flex justify-center items-center space-x-2 mb-6">
                 <span className="text-3xl font-bold" style={{fontFamily: "'Alegreya Sans', sans-serif"}}>PhonePe</span>
            </div>
-          <h1 className="font-headline text-4xl font-bold text-primary">Thank You, {shippingInfo?.name}!</h1>
+          <h1 className="font-headline text-4xl font-bold text-primary">Thank You, {shippingInfo?.firstName}!</h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Your order has been placed successfully. A confirmation email will be sent to you shortly.
+            Your order has been placed successfully. A confirmation email will be sent to {shippingInfo?.email} shortly.
           </p>
           <p className="mt-2 text-muted-foreground">
             This is a simulation. In a real application, you would now be redirected to the PhonePe payment gateway to complete your purchase.

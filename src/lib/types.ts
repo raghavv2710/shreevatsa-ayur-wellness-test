@@ -24,13 +24,18 @@ export interface CartItem {
 }
 
 export interface AppUser extends FirebaseUser {
-  address?: string;
+  firstName?: string;
+  middleName?: string;
+  lastName?: string;
+  addressLine1?: string;
+  addressLine2?: string;
   city?: string;
   state?: string;
   pincode?: string;
   phone?: string;
   admin?: boolean;
 };
+
 
 
 
