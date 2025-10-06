@@ -1,18 +1,7 @@
 'use server';
 
-import { generateWellnessTipContent, type GenerateWellnessTipContentInput } from '@/ai/flows/generate-wellness-tip-content';
 import { products as allProducts } from '@/lib/products';
 import type { CartItem } from '@/lib/types';
-
-export async function generateWellnessTip(input: GenerateWellnessTipContentInput) {
-  try {
-    const result = await generateWellnessTipContent(input);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('Error generating wellness tip:', error);
-    return { success: false, error: 'Failed to generate content. Please try again.' };
-  }
-}
 
 export async function processCheckout(cartItems: CartItem[]) {
   // In a real app, you would:

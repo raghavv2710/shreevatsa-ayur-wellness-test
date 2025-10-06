@@ -3,8 +3,11 @@
 
 import Link from 'next/link';
 import Logo from './Logo';
+import { useAuth } from '@/context/AuthContext';
 
 export default function Footer() {
+  const { user } = useAuth();
+  const isAdmin = user?.email === 'shreevatsaayurwellness@gmail.com';
 
   return (
     <footer className="bg-secondary text-secondary-foreground">
@@ -26,7 +29,6 @@ export default function Footer() {
               <h3 className="font-semibold tracking-wider uppercase">Shop</h3>
               <ul className="mt-4 space-y-2">
                 <li><Link href="/products" className="text-sm text-muted-foreground hover:text-primary">All Products</Link></li>
-                <li><Link href="/wellness-tips" className="text-sm text-muted-foreground hover:text-primary">Wellness AI</Link></li>
               </ul>
             </div>
             <div>
@@ -43,6 +45,13 @@ export default function Footer() {
                 <li><Link href="/contact" className="text-sm text-muted-foreground hover:text-primary">Contact Us</Link></li>
                 <li><a href="#" className="text-sm text-muted-foreground hover:text-primary">FAQs</a></li>
                 <li><a href="#" className="text-sm text-muted-foreground hover:text-primary">Shipping & Returns</a></li>
+                 {isAdmin && (
+                  <li>
+                    <Link href="/admin" className="text-sm text-muted-foreground hover:text-primary">
+                      Admin
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
           </div>

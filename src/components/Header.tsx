@@ -33,7 +33,6 @@ const baseNavLinks = [
   { href: '/', label: 'Home' },
   { href: '/products', label: 'Products' },
   { href: '/about', label: 'About Us' },
-  { href: '/wellness-tips', label: 'Wellness AI' },
   { href: '/contact', label: 'Contact' },
 ];
 
