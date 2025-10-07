@@ -73,23 +73,21 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   }, [user, form]);
   
   const handlePlaceChanged = () => {
-    const place = autocompleteInstanceRef.current?.getPlace();
+    if (!autocompleteInstanceRef.current) return;
+    const place = autocompleteInstanceRef.current.getPlace();
     if (!place || !place.address_components) return;
 
-    const getAddressComponent = (type: string) => {
-      return place.address_components?.find(c => c.types.includes(type))?.long_name || '';
+    const getAddressComponent = (type: string, nameType: 'long_name' | 'short_name' = 'long_name') => {
+      return place.address_components?.find(c => c.types.includes(type))?.[nameType] || '';
     }
 
     const streetNumber = getAddressComponent('street_number');
     const route = getAddressComponent('route');
 
-    form.setValue('addressLine1', `${streetNumber} ${route}`.trim());
-    form.setValue('city', getAddressComponent('locality') || getAddressComponent('administrative_area_level_2'));
-    form.setValue('state', getAddressComponent('administrative_area_level_1'));
-    form.setValue('pincode', getAddressComponent('postal_code'));
-
-    // Trigger validation for the fields that were programmatically changed
-    form.trigger(['addressLine1', 'city', 'state', 'pincode']);
+    form.setValue('addressLine1', `${streetNumber} ${route}`.trim(), { shouldValidate: true });
+    form.setValue('city', getAddressComponent('locality') || getAddressComponent('administrative_area_level_2'), { shouldValidate: true });
+    form.setValue('state', getAddressComponent('administrative_area_level_1'), { shouldValidate: true });
+    form.setValue('pincode', getAddressComponent('postal_code'), { shouldValidate: true });
   };
 
   useEffect(() => {
@@ -98,7 +96,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
       return;
     }
 
-    if (autocompleteInputRef.current) {
+    if (autocompleteInputRef.current && !autocompleteInstanceRef.current) {
         autocompleteInstanceRef.current = new google.maps.places.Autocomplete(
             autocompleteInputRef.current,
             {
@@ -110,14 +108,14 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
         autocompleteInstanceRef.current.addListener('place_changed', handlePlaceChanged);
     }
 
-    // Cleanup listener on component unmount
     return () => {
         if (autocompleteInstanceRef.current) {
             google.maps.event.clearInstanceListeners(autocompleteInstanceRef.current);
+            autocompleteInstanceRef.current = null;
         }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [autocompleteInputRef.current]);
 
   const { isSubmitting } = form.formState;
 
