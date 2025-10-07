@@ -42,16 +42,32 @@ export default function ContactForm() {
   const { isSubmitting } = form.formState;
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log(values);
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values),
+      });
 
-    toast({
-      title: 'Message Sent!',
-      description: 'Thank you for reaching out. We will get back to you shortly.',
-    });
+      if (!response.ok) {
+        throw new Error('Something went wrong. Please try again.');
+      }
 
-    form.reset();
+      toast({
+        title: 'Message Sent!',
+        description: 'Thank you for reaching out. We will get back to you shortly.',
+      });
+
+      form.reset();
+    } catch (error: any) {
+      toast({
+        title: 'Submission Failed',
+        description: error.message || 'There was a problem sending your message.',
+        variant: 'destructive',
+      });
+    }
   }
 
   return (
