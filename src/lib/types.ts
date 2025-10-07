@@ -11,7 +11,9 @@ export type Product = {
   imageHints: string[];
   longDescription?: string;
   additionalInfo?: string;
+  benefitIcon?: string; // New field for benefit icons
   usageDirections?: string;
+  suitability?: string;
 };
 
 export interface CartItem {
@@ -35,6 +37,7 @@ export interface AppUser extends FirebaseUser {
   phone?: string;
   admin?: boolean;
 };
+
 
 
 
