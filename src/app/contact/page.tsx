@@ -72,7 +72,7 @@ export default function ContactPage() {
             <CardContent className="space-y-2">
                 <div className="flex justify-between">
                     <span className="font-semibold">Monday - Saturday</span>
-                    <span>10:00 AM - 8:00 PM</span>
+                    <span>10:00 AM - 7:00 PM</span>
                 </div>
                  <div className="flex justify-between">
                     <span className="font-semibold">Sunday</span>
