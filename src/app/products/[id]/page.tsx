@@ -242,7 +242,7 @@ export default function ProductPage() {
         </section>
         
         <section>
-            <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">Why Choose Shreevatsa?</h2>
+            <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">Why Choose Shreevatsa Ayur Wellness?</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 max-w-5xl mx-auto">
                 {whyChooseUs.map((item, index) => (
                     <div key={index} className="flex flex-col items-center text-center p-6 bg-card rounded-lg shadow-lg border-b-4 border-accent">

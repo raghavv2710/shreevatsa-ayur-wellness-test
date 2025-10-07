@@ -40,7 +40,7 @@ export default function ContactPage() {
                 <Phone className="h-6 w-6 text-primary mt-1 flex-shrink-0" />
                 <div>
                   <h3 className="font-semibold text-foreground">Call Us</h3>
-                  <a href="tel:9008335404" className="hover:text-primary">9008335404</a> / <a href="tel:9901031246" className="hover:text-primary">9901031246</a>
+                  <a href="tel:9008335404" className="hover:text-primary">9008335404</a>
                 </div>
               </div>
               
