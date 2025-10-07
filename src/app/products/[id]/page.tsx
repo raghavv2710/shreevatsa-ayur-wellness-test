@@ -24,19 +24,18 @@ import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const benefitIcons = {
-  default: <Leaf className="h-8 w-8 text-primary" />,
-  'joint health': <HelpingHand className="h-8 w-8 text-primary" />,
-  'digestive health': <Heart className="h-8 w-8 text-primary" />,
-  'brain health': <Brain className="h-8 w-8 text-primary" />,
+  default: <Leaf className="h-10 w-10 text-primary" />,
+  'joint health': <HelpingHand className="h-10 w-10 text-primary" />,
+  'digestive health': <Heart className="h-10 w-10 text-primary" />,
+  'brain health': <Brain className="h-10 w-10 text-primary" />,
 };
 
 type BenefitIcon = keyof typeof benefitIcons;
 
-// Mock data, in a real app this would come from a database
-const reviews = [
-    { name: 'Priya S.', rating: 5, comment: "This has been a game-changer for my digestion. I feel so much lighter and healthier. Highly recommend!", imageId: 'stomach_kare_liquid_1' },
-    { name: 'Amit K.', rating: 5, comment: "Finally, something that actually works for my joint pain. I can move freely again. Thank you!", imageId: 'ortho_kare_combo_1' },
-    { name: 'Sneha R.', rating: 4, comment: "The eye drops are very soothing after a long day of work on the computer. My eyes feel less strained.", imageId: 'eye_care_drops_1' },
+const whyChooseUs = [
+    { icon: Leaf, title: '100% Natural Ingredients', description: 'We source the purest, most potent herbs to create our formulations.' },
+    { icon: Heart, title: 'Holistic Ayurvedic Approach', description: 'Our products address the root cause, not just symptoms, for lasting wellness.' },
+    { icon: Brain, title: 'Expert Formulated & Tested', description: 'Crafted by experienced practitioners and backed by modern research.' },
 ];
 
 const faqs = [
@@ -45,10 +44,10 @@ const faqs = [
     { q: "How long until I see results?", a: "Ayurveda works on balancing the body from within. While some benefits may be noticed quickly, we recommend consistent use for at least 3 months for optimal and lasting results." },
 ];
 
-const whyChooseUs = [
-    { icon: Leaf, title: 'Natural Ingredients', description: 'We source the purest, most potent herbs to create our formulations.' },
-    { icon: Heart, title: 'Holistic Approach', description: 'Our products are designed to address the root cause of issues, not just the symptoms.' },
-    { icon: Brain, title: 'Expert Formulated', description: 'Crafted by experienced Ayurvedic practitioners based on ancient wisdom.' },
+const reviews = [
+    { name: 'Priya S.', rating: 5, comment: "This has been a game-changer for my digestion. I feel so much lighter and healthier. Highly recommend!", imageId: 'stomach_kare_liquid_1' },
+    { name: 'Amit K.', rating: 5, comment: "Finally, something that actually works for my joint pain. I can move freely again. Thank you!", imageId: 'ortho_kare_combo_1' },
+    { name: 'Sneha R.', rating: 4, comment: "The eye drops are very soothing after a long day of work on the computer. My eyes feel less strained.", imageId: 'eye_care_drops_1' },
 ];
 
 
@@ -95,13 +94,12 @@ export default function ProductPage() {
       <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           
-          {/* Image Carousel */}
           <div className="flex flex-col gap-4">
             <Carousel setApi={setApi} className="w-full">
               <CarouselContent>
                 {productImages.map((img, index) => (
                   <CarouselItem key={index}>
-                    <Card className="overflow-hidden rounded-lg shadow-lg">
+                    <Card className="overflow-hidden rounded-lg shadow-lg border-2 border-primary/10">
                       <div className="relative aspect-square w-full">
                         <Image
                           src={img.url}
@@ -110,6 +108,7 @@ export default function ProductPage() {
                           className="object-cover"
                           sizes="(max-width: 768px) 100vw, 50vw"
                           data-ai-hint={img.hint}
+                          priority={index === 0}
                         />
                       </div>
                     </Card>
@@ -125,8 +124,8 @@ export default function ProductPage() {
                   key={index}
                   onClick={() => api?.scrollTo(index)}
                   className={cn(
-                    "h-16 w-16 rounded-md overflow-hidden relative border-2 transition-colors",
-                    current === index ? "border-primary" : "border-transparent"
+                    "h-16 w-16 rounded-md overflow-hidden relative border-4 transition-all duration-300",
+                    current === index ? "border-primary shadow-md" : "border-transparent opacity-60 hover:opacity-100"
                   )}
                 >
                   <Image
@@ -141,60 +140,58 @@ export default function ProductPage() {
             </div>
           </div>
           
-          {/* Product Info */}
           <div className="flex flex-col justify-center">
-            <h1 className="font-headline text-4xl lg:text-5xl font-bold text-primary">{product.name}</h1>
+            <h1 className="font-headline text-4xl lg:text-5xl font-extrabold text-primary">{product.name}</h1>
             
-            <div className="flex items-center gap-2 mt-3">
+            <div className="flex items-center gap-2 mt-4">
               <div className="flex items-center text-yellow-500">
                 {[...Array(5)].map((_, i) => <Star key={i} className={cn("h-5 w-5", i < 4 ? "fill-current" : "")} /> )}
               </div>
-              <span className="text-sm text-muted-foreground font-medium">(1,000+ reviews)</span>
+              <span className="text-sm text-foreground/80 font-medium">(1,000+ reviews)</span>
             </div>
 
-            <p className="mt-4 text-lg text-muted-foreground">{product.description}</p>
+            <p className="mt-4 text-lg text-foreground/90 leading-relaxed">{product.longDescription}</p>
             
-            <div className="mt-8">
-              <p className="text-4xl font-bold text-foreground">
+            <div className="mt-8 bg-primary/10 p-4 rounded-lg">
+              <p className="text-4xl font-bold text-primary">
                 ₹{product.price.toFixed(2)}
               </p>
-              <p className="text-sm text-muted-foreground">MRP (incl. of all taxes)</p>
+              <p className="text-sm text-muted-foreground font-semibold">MRP (inclusive of all taxes)</p>
             </div>
 
             <div className="mt-8">
               <AddToCart product={{...product, imageId: product.imageIds[0], imageHint: product.imageHints[0]}} />
             </div>
 
-            <div className="mt-8 space-y-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-3">
-                    <Truck className="h-5 w-5 text-primary" />
-                    <span>COD AVAILABLE</span>
+            <div className="mt-8 grid grid-cols-3 gap-4 text-center text-sm text-muted-foreground">
+                <div className="flex flex-col items-center gap-2">
+                    <Truck className="h-7 w-7 text-primary" />
+                    <span className='font-semibold'>COD AVAILABLE</span>
                 </div>
-                <div className="flex items-center gap-3">
-                    <Lock className="h-5 w-5 text-primary" />
-                    <span>100% SECURE CHECKOUT</span>
+                <div className="flex flex-col items-center gap-2">
+                    <Lock className="h-7 w-7 text-primary" />
+                    <span className='font-semibold'>100% SECURE CHECKOUT</span>
                 </div>
-                 <div className="flex items-center gap-3">
-                    <ShieldCheck className="h-5 w-5 text-primary" />
-                    <span>YOUR INFORMATION IS SAFE</span>
+                 <div className="flex flex-col items-center gap-2">
+                    <ShieldCheck className="h-7 w-7 text-primary" />
+                    <span className='font-semibold'>AUTHENTIC & TESTED</span>
                 </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Enhanced Details Section */}
-      <div className="bg-muted/30 mt-12">
-        <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
+      <div className="bg-muted/40 mt-12">
+        <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-20">
           {product.additionalInfo && (
             <section>
-              <h2 className="font-headline text-3xl font-semibold mb-8 text-center text-primary">Key Benefits</h2>
+              <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">Key Benefits</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                   {product.additionalInfo.split('\n').map((benefit, index) => (
-                      <Card key={index} className="text-center p-6 shadow-md hover:shadow-lg transition-shadow">
+                      <Card key={index} className="text-center p-8 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 border-t-4 border-accent">
                           {benefitIcons[product.benefitIcon as BenefitIcon] || benefitIcons.default}
-                          <h3 className="mt-4 font-semibold text-lg">{benefit.split(':')[0]}</h3>
-                          <p className="mt-1 text-muted-foreground text-sm">{benefit.split(':')[1]}</p>
+                          <h3 className="mt-5 font-bold text-xl text-foreground">{benefit.split(':')[0]}</h3>
+                          <p className="mt-2 text-muted-foreground">{benefit.split(':')[1]}</p>
                       </Card>
                   ))}
               </div>
@@ -203,37 +200,40 @@ export default function ProductPage() {
 
          {product.usageDirections && (
            <section>
-            <h2 className="font-headline text-3xl font-semibold mb-8 text-center text-primary">How to Use</h2>
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">Simple Steps to Wellness</h2>
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-5xl mx-auto">
                 {product.usageDirections.split('\n').map((direction, index) => (
                     <div key={index} className="flex flex-col items-center text-center">
-                        <div className="flex items-center justify-center h-16 w-16 rounded-full bg-primary text-primary-foreground font-bold text-2xl font-headline">{index + 1}</div>
-                        <p className="mt-4 font-semibold">{direction.split(':')[0]}</p>
-                        <p className="mt-1 text-muted-foreground text-sm">{direction.split(':')[1]}</p>
+                        <div className="flex items-center justify-center h-20 w-20 rounded-full bg-primary text-primary-foreground font-bold text-4xl font-headline shadow-lg">{index + 1}</div>
+                        <h3 className="mt-5 font-bold text-xl text-foreground">{direction.split(':')[0]}</h3>
+                        <p className="mt-2 text-muted-foreground">{direction.split(':')[1]}</p>
                     </div>
                 ))}
              </div>
+             <p className="text-center text-lg font-semibold text-primary mt-10 max-w-3xl mx-auto bg-primary/10 p-4 rounded-lg">
+                For best results, consume as directed by your physician to align with your body's unique needs.
+             </p>
           </section>
          )}
 
         <section>
-            <h2 className="font-headline text-3xl font-semibold mb-8 text-center text-primary">What Our Customers Say</h2>
-            <Card className="max-w-3xl mx-auto p-6 shadow-lg">
-                <div className="flex items-center gap-2 text-yellow-500">
-                    {[...Array(productReview.rating)].map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
+            <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">What Our Customers Say</h2>
+            <Card className="max-w-3xl mx-auto p-8 shadow-xl bg-gradient-to-br from-primary/90 to-primary text-primary-foreground rounded-xl">
+                <div className="flex items-center gap-2 text-yellow-400">
+                    {[...Array(productReview.rating)].map((_, i) => <Star key={i} className="h-6 w-6 fill-current" />)}
                 </div>
-                <blockquote className="mt-4 text-lg italic text-foreground">"{productReview.comment}"</blockquote>
-                <p className="mt-4 font-semibold text-right">- {productReview.name}</p>
+                <blockquote className="mt-4 text-xl italic">"{productReview.comment}"</blockquote>
+                <p className="mt-4 font-bold text-lg text-right">- {productReview.name}</p>
             </Card>
         </section>
 
         <section>
-            <h2 className="font-headline text-3xl font-semibold mb-8 text-center text-primary">Frequently Asked Questions</h2>
+            <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">Frequently Asked Questions</h2>
             <Accordion type="single" collapsible className="max-w-3xl mx-auto">
                 {faqs.map((faq, index) => (
-                    <AccordionItem key={index} value={`item-${index}`}>
-                        <AccordionTrigger className="font-semibold text-lg">{faq.q}</AccordionTrigger>
-                        <AccordionContent className="text-muted-foreground text-base">
+                    <AccordionItem key={index} value={`item-${index}`} className='bg-card border border-border/50 rounded-lg mb-4 shadow-sm px-4'>
+                        <AccordionTrigger className="font-bold text-lg text-left hover:no-underline">{faq.q}</AccordionTrigger>
+                        <AccordionContent className="text-muted-foreground text-base leading-relaxed pt-2">
                             {faq.a}
                         </AccordionContent>
                     </AccordionItem>
@@ -242,15 +242,15 @@ export default function ProductPage() {
         </section>
         
         <section>
-            <h2 className="font-headline text-3xl font-semibold mb-8 text-center text-primary">Why Choose Shreevatsa?</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            <h2 className="font-headline text-4xl font-bold mb-10 text-center text-primary">Why Choose Shreevatsa?</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-10 max-w-5xl mx-auto">
                 {whyChooseUs.map((item, index) => (
-                    <div key={index} className="flex flex-col items-center text-center">
-                         <div className="flex items-center justify-center h-16 w-16 rounded-full bg-secondary">
-                             <item.icon className="h-8 w-8 text-primary" />
+                    <div key={index} className="flex flex-col items-center text-center p-6 bg-card rounded-lg shadow-lg border-b-4 border-accent">
+                         <div className="flex items-center justify-center h-20 w-20 rounded-full bg-primary/10">
+                             <item.icon className="h-10 w-10 text-primary" />
                          </div>
-                        <h3 className="mt-4 font-semibold text-xl">{item.title}</h3>
-                        <p className="mt-1 text-muted-foreground">{item.description}</p>
+                        <h3 className="mt-5 font-bold text-xl">{item.title}</h3>
+                        <p className="mt-2 text-muted-foreground">{item.description}</p>
                     </div>
                 ))}
             </div>
@@ -261,7 +261,7 @@ export default function ProductPage() {
       
       <div className="container mx-auto px-4 py-16 sm:px-6 lg:px-8">
         <section className="text-center mb-12">
-          <h2 className="font-headline text-3xl md:text-4xl font-semibold text-primary">
+          <h2 className="font-headline text-4xl font-bold text-primary">
             You Might Also Like
           </h2>
         </section>
@@ -271,20 +271,20 @@ export default function ProductPage() {
               const imageUrl = placeholder?.imageUrl ?? `https://picsum.photos/seed/${p.id}/400/400`;
               return (
                 <Link key={p.id} href={`/products/${p.slug}`} className="group">
-                  <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300">
-                    <div className="relative h-64 w-full">
+                  <Card className="overflow-hidden h-full flex flex-col hover:shadow-xl transition-shadow duration-300 rounded-lg">
+                    <div className="relative h-64 w-full overflow-hidden">
                       <Image
                         src={imageUrl}
                         alt={p.name}
                         fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         data-ai-hint={p.imageHints[0]}
                       />
                     </div>
-                    <div className="p-4 flex-1 flex flex-col">
-                       <h3 className="font-headline text-xl text-foreground group-hover:text-primary">{p.name}</h3>
-                       <p className="mt-auto pt-2 text-lg font-semibold text-foreground/90">₹{p.price.toFixed(2)}</p>
+                    <div className="p-4 flex-1 flex flex-col bg-card">
+                       <h3 className="font-headline text-xl text-foreground group-hover:text-primary transition-colors">{p.name}</h3>
+                       <p className="mt-auto pt-2 text-lg font-bold text-primary/90">₹{p.price.toFixed(2)}</p>
                     </div>
                   </Card>
                 </Link>
