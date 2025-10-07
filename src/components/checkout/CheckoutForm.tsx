@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useForm } from 'react-hook-form';
@@ -92,7 +93,12 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   };
 
   useEffect(() => {
-    if (window.google && autocompleteInputRef.current) {
+    if (typeof window.google === 'undefined' || !autocompleteInputRef.current) {
+      console.warn("Google Maps script not loaded, autocomplete disabled.");
+      return;
+    }
+
+    if (autocompleteInputRef.current) {
         autocompleteInstanceRef.current = new google.maps.places.Autocomplete(
             autocompleteInputRef.current,
             {
