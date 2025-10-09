@@ -1,7 +1,7 @@
 
 import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import sha256 from 'crypto-js/sha256';
+import crypto from 'crypto';
 
 interface PaymentRequestBody {
     amount: number; // Amount in paisa
@@ -41,9 +41,8 @@ export async function POST(request: Request) {
         const payloadBase64 = Buffer.from(payload).toString('base64');
         
         const stringToHash = `${payloadBase64}/pg/v1/pay${saltKey}`;
-        const hash = sha256(stringToHash).toString();
+        const hash = crypto.createHash('sha256').update(stringToHash).digest('hex');
         const xVerify = `${hash}###${saltIndex}`;
-
 
         const response = await fetch(`${phonepeHostUrl}/pg/v1/pay`, {
             method: 'POST',

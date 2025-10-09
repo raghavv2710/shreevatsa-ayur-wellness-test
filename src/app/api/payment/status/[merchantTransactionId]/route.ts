@@ -1,6 +1,6 @@
 
 import { NextResponse } from 'next/server';
-import sha256 from 'crypto-js/sha256';
+import crypto from 'crypto';
 
 export async function POST(request: Request, { params }: { params: { merchantTransactionId: string } }) {
     try {
@@ -51,7 +51,7 @@ export async function GET(request: Request, { params }: { params: { merchantTran
         const saltIndex = parseInt(process.env.PHONEPE_SALT_INDEX, 10);
 
         const stringToHash = `/pg/v1/status/${merchantId}/${merchantTransactionId}${saltKey}`;
-        const hash = sha256(stringToHash).toString();
+        const hash = crypto.createHash('sha256').update(stringToHash).digest('hex');
         const xVerify = `${hash}###${saltIndex}`;
 
         const phonepeHostUrl = process.env.PHONEPE_HOST_URL;
