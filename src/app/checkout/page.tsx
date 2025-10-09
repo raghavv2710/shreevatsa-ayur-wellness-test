@@ -12,18 +12,20 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import CheckoutForm from '@/components/checkout/CheckoutForm';
 import type { CheckoutFormData } from '@/components/checkout/CheckoutForm';
 import { Loader2 } from 'lucide-react';
-import { processCheckout } from '@/app/actions';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { useSearchParams } from 'next/navigation';
 
-type CheckoutStep = 'summary' | 'details' | 'processing' | 'confirmation';
+type CheckoutStep = 'details' | 'processing' | 'confirmation';
 
 export default function CheckoutPage() {
-  const [step, setStep] = useState<CheckoutStep>('summary');
+  const [step, setStep] = useState<CheckoutStep>('details');
   const { cart, totalPrice, clearCart } = useCart();
   const { user, updateUserShippingInfo } = useAuth();
   const { toast } = useToast();
   const [shippingInfo, setShippingInfo] = useState<CheckoutFormData | null>(null);
+  const searchParams = useSearchParams();
+  const paymentStatus = searchParams.get('status');
 
   const shippingCost = totalPrice > 50 ? 0 : 5;
   const totalAmount = totalPrice + shippingCost;
@@ -33,29 +35,59 @@ export default function CheckoutPage() {
     setStep('processing');
     
     try {
+      // 1. Save user's shipping info to their profile
       await updateUserShippingInfo(data);
-      await processCheckout(cart);
 
-      setTimeout(() => {
-        setStep('confirmation');
-      }, 2000);
-    } catch (error) {
-      setStep('details');
+      // 2. Initiate payment with PhonePe
+      const response = await fetch('/api/payment/initiate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: Math.round(totalAmount * 100), // Amount in paisa
+        }),
+      });
+
+      const paymentData = await response.json();
+
+      if (!response.ok || !paymentData.success) {
+        throw new Error(paymentData.message || 'Payment initiation failed.');
+      }
+      
+      // 3. Redirect to PhonePe payment page
+      const paymentUrl = paymentData.data.instrumentResponse.redirectInfo.url;
+      window.location.href = paymentUrl;
+
+    } catch (error: any) {
+      console.error('Checkout error:', error);
+      setStep('details'); // Go back to details form on error
       toast({
         title: 'Checkout Error',
-        description: 'There was a problem processing your order. Please try again.',
+        description: error.message || 'There was a problem processing your order. Please try again.',
         variant: 'destructive',
       });
     }
   };
 
+  // Effect to handle payment status from URL and clear cart
   useEffect(() => {
-    if (step === 'confirmation') {
+    if (paymentStatus === 'success') {
       clearCart();
+      setStep('confirmation');
+    } else if (paymentStatus === 'failure' || paymentStatus === 'error') {
+       toast({
+        title: 'Payment Failed',
+        description: 'Your payment could not be processed. Please try again.',
+        variant: 'destructive',
+      });
+      // Stay on the details page or handle as needed
+      setStep('details');
     }
-  }, [step, clearCart]);
+  }, [paymentStatus, clearCart, toast]);
 
-  if (cart.length === 0 && step !== 'confirmation') {
+
+  if (cart.length === 0 && paymentStatus !== 'success') {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
         <h1 className="font-headline text-3xl">Your Cart is Empty</h1>
@@ -72,26 +104,26 @@ export default function CheckoutPage() {
         <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
             <div className="max-w-md">
                 <Loader2 className="mx-auto h-16 w-16 animate-spin text-primary" />
-                <h1 className="mt-6 font-headline text-3xl font-bold">Placing Your Order...</h1>
-                <p className="mt-2 text-muted-foreground">Please wait while we finalize your order.</p>
+                <h1 className="mt-6 font-headline text-3xl font-bold">Redirecting to Payment...</h1>
+                <p className="mt-2 text-muted-foreground">Please wait while we securely transfer you to PhonePe.</p>
             </div>
         </div>
     );
   }
   
-  if (step === 'confirmation') {
+  if (step === 'confirmation' || paymentStatus === 'success') {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
         <div className="max-w-lg">
            <div className="flex justify-center items-center space-x-2 mb-6">
                 <span className="text-3xl font-bold" style={{fontFamily: "'Alegreya Sans', sans-serif"}}>PhonePe</span>
            </div>
-          <h1 className="font-headline text-4xl font-bold text-primary">Thank You, {shippingInfo?.firstName}!</h1>
+          <h1 className="font-headline text-4xl font-bold text-primary">Thank You For Your Order!</h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Your order has been placed successfully. A confirmation email will be sent to {shippingInfo?.email} shortly.
+            Your order has been placed successfully and payment has been received. A confirmation email will be sent to you shortly.
           </p>
           <p className="mt-2 text-muted-foreground">
-            This is a simulation. In a real application, you would now be redirected to the PhonePe payment gateway to complete your purchase.
+            Your Transaction ID is: {searchParams.get('txId')}
           </p>
           <Button asChild className="mt-8">
             <Link href="/">Return to Home</Link>
@@ -105,17 +137,15 @@ export default function CheckoutPage() {
     <div className="container mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
             <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary">
-                {step === 'summary' ? 'Order Summary' : 'Shipping Details'}
+                Shipping Details
             </h1>
         </div>
 
-        {step === 'summary' && (
-            <Card>
-                <CardHeader>
-                    <CardTitle>Items in Your Cart</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <CheckoutForm onSubmit={handleDetailsSubmit} />
+            <div className="bg-muted/30 p-6 rounded-lg">
+                <h3 className="font-headline text-2xl mb-4">Order Summary</h3>
+                <div className="space-y-4">
                         {cart.map(item => {
                             const placeholder = PlaceHolderImages.find(p => p.id === item.imageId);
                             const imageUrl = placeholder?.imageUrl ?? 'https://picsum.photos/seed/placeholder/100/100';
@@ -133,55 +163,24 @@ export default function CheckoutPage() {
                             );
                         })}
                     </div>
-                    <Separator className="my-6" />
-                    <div className="space-y-2">
-                        <div className="flex justify-between">
-                            <p>Subtotal</p>
-                            <p>₹{totalPrice.toFixed(2)}</p>
-                        </div>
-                        <div className="flex justify-between">
-                            <p>Shipping</p>
-                            <p>{shippingCost > 0 ? `₹${shippingCost.toFixed(2)}` : 'Free'}</p>
-                        </div>
-                        <Separator className="my-2" />
-                        <div className="flex justify-between font-bold text-lg">
-                            <p>Total</p>
-                            <p>₹{totalAmount.toFixed(2)}</p>
-                        </div>
+                <Separator className="my-6" />
+                <div className="space-y-2">
+                    <div className="flex justify-between">
+                        <p>Subtotal</p>
+                        <p>₹{totalPrice.toFixed(2)}</p>
                     </div>
-                </CardContent>
-                <CardFooter>
-                    <Button className="w-full" size="lg" onClick={() => setStep('details')}>Confirm and Proceed</Button>
-                </CardFooter>
-            </Card>
-        )}
-
-        {step === 'details' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <CheckoutForm onSubmit={handleDetailsSubmit} />
-                <div className="bg-muted/30 p-6 rounded-lg">
-                    <h3 className="font-headline text-2xl mb-4">Order Total</h3>
-                    <div className="space-y-2">
-                        <div className="flex justify-between">
-                            <p>Subtotal</p>
-                            <p>₹{totalPrice.toFixed(2)}</p>
-                        </div>
-                        <div className="flex justify-between">
-                            <p>Shipping</p>
-                            <p>{shippingCost > 0 ? `₹${shippingCost.toFixed(2)}` : 'Free'}</p>
-                        </div>
-                        <Separator className="my-2" />
-                        <div className="flex justify-between font-bold text-lg">
-                            <p>Total</p>
-                            <p>₹{totalAmount.toFixed(2)}</p>
-                        </div>
+                    <div className="flex justify-between">
+                        <p>Shipping</p>
+                        <p>{shippingCost > 0 ? `₹${shippingCost.toFixed(2)}` : 'Free'}</p>
                     </div>
-                     <Button variant="link" onClick={() => setStep('summary')} className="mt-4 px-0">
-                        &larr; Back to summary
-                    </Button>
+                    <Separator className="my-2" />
+                    <div className="flex justify-between font-bold text-lg">
+                        <p>Total</p>
+                        <p>₹{totalAmount.toFixed(2)}</p>
+                    </div>
                 </div>
             </div>
-        )}
+        </div>
     </div>
   );
 }

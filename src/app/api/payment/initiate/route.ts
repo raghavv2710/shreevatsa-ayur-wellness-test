@@ -1,0 +1,71 @@
+
+import { NextResponse } from 'next/server';
+import { v4 as uuidv4 } from 'uuid';
+import sha256 from 'crypto-js/sha256';
+
+interface PaymentRequestBody {
+    amount: number; // Amount in paisa
+}
+
+export async function POST(request: Request) {
+    try {
+        const { amount } = (await request.json()) as PaymentRequestBody;
+
+        if (!process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID || !process.env.PHONEPE_SALT_KEY || !process.env.PHONEPE_SALT_INDEX) {
+            throw new Error("PhonePe credentials are not set in environment variables.");
+        }
+
+        const merchantId = process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID;
+        const saltKey = process.env.PHONEPE_SALT_KEY;
+        const saltIndex = parseInt(process.env.PHONEPE_SALT_INDEX, 10);
+        const phonepeHostUrl = process.env.PHONEPE_HOST_URL;
+        const appBaseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
+        
+        const merchantTransactionId = uuidv4();
+
+        const data = {
+            merchantId: merchantId,
+            merchantTransactionId: merchantTransactionId,
+            merchantUserId: `MUID-${uuidv4()}`,
+            amount: amount, // Amount in paisa
+            redirectUrl: `${appBaseUrl}/api/payment/status/${merchantTransactionId}`,
+            redirectMode: 'POST',
+            callbackUrl: `${appBaseUrl}/api/payment/status/${merchantTransactionId}`,
+            mobileNumber: '9999999999', // A dummy number, replace with actual user number if available
+            paymentInstrument: {
+                type: 'PAY_PAGE',
+            },
+        };
+
+        const payload = JSON.stringify(data);
+        const payloadBase64 = Buffer.from(payload).toString('base64');
+        
+        const stringToHash = `${payloadBase64}/pg/v1/pay${saltKey}`;
+        const hash = sha256(stringToHash).toString();
+        const xVerify = `${hash}###${saltIndex}`;
+
+
+        const response = await fetch(`${phonepeHostUrl}/pg/v1/pay`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-VERIFY': xVerify,
+            },
+            body: payload,
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('PhonePe API Error:', errorText);
+            return NextResponse.json({ message: 'Failed to initiate payment.', error: errorText }, { status: response.status });
+        }
+
+        const responseData = await response.json();
+
+        return NextResponse.json(responseData);
+
+    } catch (error: any) {
+        console.error('Initiate Payment Error:', error);
+        return NextResponse.json({ message: 'Failed to process payment initiation.', error: error.message }, { status: 500 });
+    }
+}

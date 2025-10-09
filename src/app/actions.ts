@@ -2,14 +2,13 @@
 
 import { products as allProducts } from '@/lib/products';
 import type { CartItem } from '@/lib/types';
+import { v4 as uuidv4 } from 'uuid';
+import sha256 from 'crypto-js/sha256';
+
 
 export async function processCheckout(cartItems: CartItem[]) {
-  // In a real app, you would:
-  // 1. Verify the user is authenticated.
-  // 2. Look up each product ID in your database to get the real, secure price.
-  // 3. Calculate the total server-side.
-  // 4. Create an order in your database.
-  // 5. Initiate a payment transaction with the payment gateway (e.g., PhonePe).
+  // This function is now simplified as the core logic is moved to the payment API route.
+  // We can still keep server-side validation here.
 
   let total = 0;
   for (const item of cartItems) {
@@ -29,8 +28,7 @@ export async function processCheckout(cartItems: CartItem[]) {
     // We will proceed with the server-calculated total.
   }
 
-  // Simulate creating an order and preparing for payment
-  console.log(`Processing checkout for a total of ₹${total.toFixed(2)}`);
+  console.log(`Validated checkout for a total of ₹${total.toFixed(2)}`);
 
   return {
     success: true,
