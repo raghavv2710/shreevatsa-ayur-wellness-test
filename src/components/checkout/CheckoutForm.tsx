@@ -36,7 +36,6 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
   const { user } = useAuth();
   const pathname = usePathname();
   const autocompleteInputRef = useRef<HTMLInputElement | null>(null);
-  const autocompleteInstanceRef = useRef<google.maps.places.Autocomplete | null>(null);
   
   const form = useForm<CheckoutFormData>({
     resolver: zodResolver(formSchema),
@@ -69,50 +68,37 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
     }
   }, [user, form]);
   
-  const handlePlaceChanged = () => {
-    if (!autocompleteInstanceRef.current) return;
-    const place = autocompleteInstanceRef.current.getPlace();
-    if (!place || !place.address_components) return;
-
-    const getAddressComponent = (type: string, nameType: 'long_name' | 'short_name' = 'long_name') => {
-      return place.address_components?.find(c => c.types.includes(type))?.[nameType] || '';
-    }
-
-    const streetNumber = getAddressComponent('street_number');
-    const route = getAddressComponent('route');
-
-    form.setValue('address', `${streetNumber} ${route}`.trim(), { shouldValidate: true });
-    form.setValue('city', getAddressComponent('locality') || getAddressComponent('administrative_area_level_2'), { shouldValidate: true });
-    form.setValue('state', getAddressComponent('administrative_area_level_1'), { shouldValidate: true });
-    form.setValue('pincode', getAddressComponent('postal_code'), { shouldValidate: true });
-  };
-
   useEffect(() => {
-    if (typeof window.google === 'undefined' || !autocompleteInputRef.current) {
-      console.warn("Google Maps script not loaded, autocomplete disabled.");
-      return;
-    }
+    const autocompleteElement = autocompleteInputRef.current;
+    if (!autocompleteElement) return;
 
-    if (autocompleteInputRef.current && !autocompleteInstanceRef.current) {
-        autocompleteInstanceRef.current = new google.maps.places.Autocomplete(
-            autocompleteInputRef.current,
-            {
-                componentRestrictions: { country: 'in' },
-                fields: ['address_components', 'geometry'],
-                types: ['address'],
-            }
-        );
-        autocompleteInstanceRef.current.addListener('place_changed', handlePlaceChanged);
-    }
+    const handlePlaceChange = (event: Event) => {
+        const customEvent = event as CustomEvent;
+        const place = customEvent.detail.place;
 
-    return () => {
-        if (autocompleteInstanceRef.current) {
-            google.maps.event.clearInstanceListeners(autocompleteInstanceRef.current);
-            autocompleteInstanceRef.current = null;
-        }
+        if (!place || !place.addressComponents) return;
+        
+        const getAddressComponent = (type: string, nameType: 'longText' | 'shortText' = 'longText') => {
+            const component = place.addressComponents?.find((c: any) => c.types.includes(type));
+            return component ? component[nameType] : '';
+        };
+
+        const streetNumber = getAddressComponent('street_number');
+        const route = getAddressComponent('route');
+
+        form.setValue('address', `${streetNumber} ${route}`.trim(), { shouldValidate: true });
+        form.setValue('city', getAddressComponent('locality') || getAddressComponent('administrative_area_level_2'), { shouldValidate: true });
+        form.setValue('state', getAddressComponent('administrative_area_level_1'), { shouldValidate: true });
+        form.setValue('pincode', getAddressComponent('postal_code'), { shouldValidate: true });
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autocompleteInputRef.current]);
+
+    autocompleteElement.addEventListener('gmp-placechange', handlePlaceChange);
+    
+    return () => {
+        autocompleteElement.removeEventListener('gmp-placechange', handlePlaceChange);
+    };
+}, [form]);
+
 
   const { isSubmitting } = form.formState;
 
@@ -201,10 +187,17 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
             <FormItem>
               <FormLabel>Address</FormLabel>
               <FormControl>
-                <Input placeholder="House no, Building, Street, Area" {...field} ref={el => {
-                    field.ref(el);
-                    autocompleteInputRef.current = el;
-                }}/>
+                 <gmp-place-autocomplete
+                    ref={autocompleteInputRef}
+                    country="in"
+                    placeholder="House no, Building, Street, Area"
+                    class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                    value={field.value}
+                    onBlur={field.onBlur}
+                    onChange={(e: any) => field.onChange(e.target.value)}
+                >
+                    <input type="hidden" name={field.name} value={field.value} />
+                </gmp-place-autocomplete>
               </FormControl>
               <FormMessage />
             </FormItem>
