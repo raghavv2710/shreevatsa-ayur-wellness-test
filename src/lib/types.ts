@@ -38,11 +38,15 @@ export interface AppUser extends FirebaseUser {
   admin?: boolean;
 };
 
-
-
-
-
-
-
-
-
+// Simplified form data to match the new form structure
+export interface CheckoutFormData {
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  address: string;
+  pincode: string;
+  city: string;
+  state: string;
+}

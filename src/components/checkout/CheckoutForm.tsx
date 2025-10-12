@@ -20,8 +20,7 @@ const formSchema = z.object({
   lastName: z.string().min(2, { message: 'Last name must be at least 2 characters.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
   phone: z.string().regex(/^[6-9]\d{9}$/, { message: 'Please enter a valid 10-digit Indian mobile number.' }),
-  addressLine1: z.string().min(5, { message: 'Address must be at least 5 characters.' }),
-  addressLine2: z.string().optional(),
+  address: z.string().min(5, { message: 'Address must be at least 5 characters.' }),
   pincode: z.string().regex(/^[1-9][0-9]{5}$/, { message: 'Please enter a valid 6-digit Indian pincode.' }),
   city: z.string().min(2, { message: 'City must be at least 2 characters.' }),
   state: z.string().min(2, { message: 'Please select a state.' }),
@@ -47,8 +46,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
       lastName: '',
       email: '',
       phone: '',
-      addressLine1: '',
-      addressLine2: '',
+      address: '',
       city: '',
       state: '',
       pincode: '',
@@ -63,8 +61,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
         lastName: user.lastName || user.displayName?.split(' ').slice(1).join(' ') || '',
         email: user.email || '',
         phone: user.phone || '',
-        addressLine1: user.addressLine1 || '',
-        addressLine2: user.addressLine2 || '',
+        address: user.addressLine1 || '',
         city: user.city || '',
         state: user.state || '',
         pincode: user.pincode || '',
@@ -84,7 +81,7 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
     const streetNumber = getAddressComponent('street_number');
     const route = getAddressComponent('route');
 
-    form.setValue('addressLine1', `${streetNumber} ${route}`.trim(), { shouldValidate: true });
+    form.setValue('address', `${streetNumber} ${route}`.trim(), { shouldValidate: true });
     form.setValue('city', getAddressComponent('locality') || getAddressComponent('administrative_area_level_2'), { shouldValidate: true });
     form.setValue('state', getAddressComponent('administrative_area_level_1'), { shouldValidate: true });
     form.setValue('pincode', getAddressComponent('postal_code'), { shouldValidate: true });
@@ -199,28 +196,15 @@ export default function CheckoutForm({ onSubmit }: CheckoutFormProps) {
 
         <FormField
           control={form.control}
-          name="addressLine1"
+          name="address"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Address Line 1</FormLabel>
+              <FormLabel>Address</FormLabel>
               <FormControl>
-                <Input placeholder="House no, Building, Street" {...field} ref={el => {
+                <Input placeholder="House no, Building, Street, Area" {...field} ref={el => {
                     field.ref(el);
                     autocompleteInputRef.current = el;
                 }}/>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="addressLine2"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Address Line 2 (Optional)</FormLabel>
-              <FormControl>
-                <Input placeholder="Apartment, suite, unit, etc." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

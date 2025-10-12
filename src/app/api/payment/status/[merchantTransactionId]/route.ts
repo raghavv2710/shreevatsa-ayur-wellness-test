@@ -48,7 +48,7 @@ export async function GET(request: Request, { params }: { params: { merchantTran
 
         const merchantId = process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID;
         const saltKey = process.env.PHONEPE_SALT_KEY;
-        const saltIndex = parseInt(process.env.PHONEPE_SALT_INDEX, 10);
+        const saltIndex = process.env.PHONEPE_SALT_INDEX;
 
         const stringToHash = `/pg/v1/status/${merchantId}/${merchantTransactionId}${saltKey}`;
         const hash = crypto.createHash('sha256').update(stringToHash).digest('hex');

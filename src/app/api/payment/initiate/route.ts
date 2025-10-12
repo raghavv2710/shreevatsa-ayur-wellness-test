@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import crypto from 'crypto';
@@ -11,13 +10,13 @@ export async function POST(request: Request) {
     try {
         const { amount } = (await request.json()) as PaymentRequestBody;
 
-        if (!process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID || !process.env.PHONEPE_SALT_KEY || !process.env.PHONEPE_SALT_INDEX) {
-            throw new Error("PhonePe credentials are not set in environment variables.");
+        if (!process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID || !process.env.PHONEPE_SALT_KEY || !process.env.PHONEPE_SALT_INDEX || !process.env.PHONEPE_HOST_URL || !process.env.NEXT_PUBLIC_APP_BASE_URL) {
+            throw new Error("PhonePe credentials are not fully set in environment variables.");
         }
 
         const merchantId = process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID;
         const saltKey = process.env.PHONEPE_SALT_KEY;
-        const saltIndex = parseInt(process.env.PHONEPE_SALT_INDEX, 10);
+        const saltIndex = process.env.PHONEPE_SALT_INDEX;
         const phonepeHostUrl = process.env.PHONEPE_HOST_URL;
         const appBaseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
         
@@ -49,8 +48,11 @@ export async function POST(request: Request) {
             headers: {
                 'Content-Type': 'application/json',
                 'X-VERIFY': xVerify,
+                'X-MERCHANT-ID': merchantId,
             },
-            body: payload,
+            body: JSON.stringify({
+                request: payloadBase64,
+            }),
         });
 
         if (!response.ok) {

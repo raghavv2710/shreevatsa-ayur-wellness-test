@@ -16,9 +16,9 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp, onSnapshot, updateDoc } from 'firebase/firestore';
 import { auth, db } from '@/lib/firebase';
-import type { AppUser } from '@/lib/types';
+import type { AppUser, CheckoutFormData } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import type { CheckoutFormData } from '@/components/checkout/CheckoutForm';
+
 
 interface AuthContextType {
   user: AppUser | null;
@@ -166,8 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         displayName: `${shippingInfo.firstName} ${shippingInfo.lastName}`, // Update legacy displayName
         email: shippingInfo.email,
         phone: shippingInfo.phone,
-        addressLine1: shippingInfo.addressLine1,
-        addressLine2: shippingInfo.addressLine2,
+        addressLine1: shippingInfo.address,
         city: shippingInfo.city,
         state: shippingInfo.state,
         pincode: shippingInfo.pincode,

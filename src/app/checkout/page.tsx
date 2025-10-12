@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -29,12 +28,56 @@ export default function CheckoutPage() {
 
   const shippingCost = totalPrice > 50 ? 0 : 5;
   const totalAmount = totalPrice + shippingCost;
+  
+  const validateAddress = async (address: string) => {
+    try {
+        const response = await fetch(
+            `https://addressvalidation.googleapis.com/v1:validateAddress?key=${process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    address: { addressLines: [address], regionCode: 'IN' },
+                }),
+            }
+        );
+
+        const data = await response.json();
+        // hasUnconfirmedComponents means the address is not fully valid
+        if (!data.result?.verdict?.hasUnconfirmedComponents) {
+            return true;
+        } else {
+            toast({
+                title: 'Invalid Address',
+                description: 'Please check your shipping address and try again.',
+                variant: 'destructive',
+            });
+            return false;
+        }
+    } catch (err) {
+        console.error('Address Validation Error:', err);
+        toast({
+            title: 'Address Validation Failed',
+            description: 'Unable to verify your address. Please check your internet connection and try again.',
+            variant: 'destructive',
+        });
+        return false;
+    }
+  };
+
 
   const handleDetailsSubmit = async (data: CheckoutFormData) => {
     setShippingInfo(data);
     setStep('processing');
     
     try {
+      const fullAddress = `${data.address} ${data.city}, ${data.state}, ${data.pincode}`;
+      const isAddressValid = await validateAddress(fullAddress);
+
+      if(!isAddressValid) {
+        setStep('details');
+        return;
+      }
       // 1. Save user's shipping info to their profile
       await updateUserShippingInfo(data);
 
@@ -51,7 +94,7 @@ export default function CheckoutPage() {
 
       const paymentData = await response.json();
 
-      if (!response.ok || !paymentData.success) {
+      if (!response.ok || !paymentData?.data?.instrumentResponse?.redirectInfo?.url) {
         throw new Error(paymentData.message || 'Payment initiation failed.');
       }
       
