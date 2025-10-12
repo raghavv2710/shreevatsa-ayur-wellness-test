@@ -72,61 +72,110 @@ const Header = () => {
   }, []);
 
   return (
-    <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-      <header
-        className={cn(
-          'fixed top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md shadow-sm transition-transform duration-300',
-          visible ? 'translate-y-0' : '-translate-y-full'
-        )}
-      >
-        <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:h-20 sm:px-6 lg:h-24">
-          
-          {/* Left Side: Logo + Brand */}
-          <div className="flex items-center">
+    <header
+      className={cn(
+        'fixed top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md shadow-sm transition-transform duration-300',
+        visible ? 'translate-y-0' : '-translate-y-full'
+      )}
+    >
+      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:h-20 sm:px-6 lg:h-24">
+        <div className="flex items-center gap-2">
+          {/* Mobile Menu Trigger */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="lg:hidden mr-2">
-                  <Menu className="h-6 w-6 text-gray-800" />
-                  <span className="sr-only">Open menu</span>
-                </Button>
+              <Button variant="ghost" size="icon" className="lg:hidden">
+                <Menu className="h-6 w-6 text-gray-800" />
+                <span className="sr-only">Open menu</span>
+              </Button>
             </SheetTrigger>
-            <Link
-              href="/"
-              className="flex items-center space-x-2 sm:space-x-3"
+            <SheetContent side="left" className="p-0">
+              <div className="flex flex-col h-full">
+                <div className="flex items-center justify-between border-b px-4 py-3">
+                  <Link
+                    href="/"
+                    className="flex items-center space-x-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <Logo className="w-10 h-10" />
+                    <span className="font-bold font-headline text-lg">
+                      Shreevatsa
+                    </span>
+                  </Link>
+                  <SheetClose>
+                    <X className="h-6 w-6 text-gray-800" />
+                  </SheetClose>
+                </div>
+                <nav className="flex flex-col space-y-3 mt-5 px-4 text-base sm:text-lg">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={cn(
+                        'transition-colors hover:text-primary whitespace-nowrap',
+                        pathname === link.href
+                          ? 'text-primary font-semibold'
+                          : 'text-gray-700'
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="mt-auto px-4 pb-6">
+                  {!user && !loading && (
+                    <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                      <Button className="w-full text-sm sm:text-base">
+                        <LogIn className="mr-2 h-4 w-4" />
+                        Login
+                      </Button>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
+
+          {/* Logo and Brand Name */}
+          <Link
+            href="/"
+            className="flex items-center space-x-2 sm:space-x-3"
+          >
+            <Logo className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 flex-shrink-0" />
+            <span
+              className="
+                font-bold font-headline text-gray-900 leading-tight 
+                text-sm sm:text-xl md:text-2xl
+                line-clamp-2 text-balance
+              "
             >
-              <Logo className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 flex-shrink-0" />
-              <span
-                className="
-                  font-bold font-headline text-gray-900 leading-tight 
-                  text-sm sm:text-xl md:text-2xl
-                  line-clamp-2 text-balance
-                "
-              >
-                Shreevatsa Ayur Wellness
-              </span>
+              Shreevatsa Ayur Wellness
+            </span>
+          </Link>
+        </div>
+
+        {/* Center: Nav Links */}
+        <nav className="hidden lg:flex justify-center items-center gap-x-4 lg:gap-x-8 text-sm sm:text-base lg:text-lg font-medium">
+          {navLinks.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={cn(
+                'transition-colors hover:text-primary duration-200 whitespace-nowrap',
+                pathname === link.href
+                  ? 'text-primary font-semibold'
+                  : 'text-gray-700'
+              )}
+            >
+              {link.label}
             </Link>
-          </div>
+          ))}
+        </nav>
 
-          {/* Center: Nav Links */}
-          <nav className="hidden lg:flex justify-center items-center gap-x-4 lg:gap-x-8 text-sm sm:text-base lg:text-lg font-medium">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  'transition-colors hover:text-primary duration-200 whitespace-nowrap',
-                  pathname === link.href
-                    ? 'text-primary font-semibold'
-                    : 'text-gray-700'
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-
-          {/* Right Side: Cart + Auth */}
-          <div className="flex items-center justify-end space-x-1 sm:space-x-2">
-            {/* Cart */}
+        {/* Right Side: Cart + Auth */}
+        <div className="flex items-center justify-end space-x-1 sm:space-x-2">
+          {/* Cart Sheet Component */}
+          <Sheet>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
@@ -142,137 +191,85 @@ const Header = () => {
                 <span className="sr-only">Open cart</span>
               </Button>
             </SheetTrigger>
+            <CartSheet />
+          </Sheet>
 
-            {/* Auth Section */}
-            {loading ? (
-              <div className="h-8 w-16 sm:w-20 animate-pulse rounded-md bg-muted" />
-            ) : user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full"
-                  >
-                    <Avatar className="h-9 w-9 sm:h-10 sm:w-10">
-                      <AvatarImage
-                        src={user.photoURL ?? ''}
-                        alt={user.displayName ?? 'User'}
-                      />
-                      <AvatarFallback>
-                        {user.displayName?.charAt(0) ?? <UserIcon />}
-                      </AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  className="w-52 sm:w-56"
-                  align="end"
-                  forceMount
+          {/* Auth Section */}
+          {loading ? (
+            <div className="h-8 w-16 sm:w-20 animate-pulse rounded-md bg-muted" />
+          ) : user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="relative h-9 w-9 sm:h-10 sm:w-10 rounded-full"
                 >
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">
-                        {user.displayName ?? 'User'}
-                      </p>
-                      <p className="text-xs leading-none text-muted-foreground truncate">
-                        {user.email}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {isAdmin && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/admin">
-                        <LayoutDashboard className="mr-2 h-4 w-4" />
-                        <span>Dashboard</span>
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem asChild>
-                    <Link href="/profile">
-                      <UserIcon className="mr-2 h-4 w-4" />
-                      <span>My Profile</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/checkout">
-                      <ShoppingCart className="mr-2 h-4 w-4" />
-                      <span>My Cart</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={logout}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            ) : (
-              <Link href="/login" className='hidden sm:flex'>
-                <Button className="text-xs sm:text-sm lg:text-base px-3 sm:px-4">
-                  <LogIn className="mr-1 sm:mr-2 h-4 w-4" />
-                  Login
+                  <Avatar className="h-9 w-9 sm:h-10 sm:w-10">
+                    <AvatarImage
+                      src={user.photoURL ?? ''}
+                      alt={user.displayName ?? 'User'}
+                    />
+                    <AvatarFallback>
+                      {user.displayName?.charAt(0) ?? <UserIcon />}
+                    </AvatarFallback>
+                  </Avatar>
                 </Button>
-              </Link>
-            )}
-
-          </div>
-        </div>
-
-        {/* Mobile Menu Sheet */}
-        <SheetContent side="left" className="p-0">
-          <div className="flex flex-col h-full">
-            <div className="flex items-center justify-between border-b px-4 py-3">
-              <Link
-                href="/"
-                className="flex items-center space-x-2"
-                onClick={() => setMobileMenuOpen(false)}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                className="w-52 sm:w-56"
+                align="end"
+                forceMount
               >
-                <Logo className="w-10 h-10" />
-                <span className="font-bold font-headline text-lg">
-                  Shreevatsa
-                </span>
-              </Link>
-              <SheetClose>
-                <X className="h-6 w-6 text-gray-800" />
-              </SheetClose>
-            </div>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {user.displayName ?? 'User'}
+                    </p>
+                    <p className="text-xs leading-none text-muted-foreground truncate">
+                      {user.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {isAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin">
+                      <LayoutDashboard className="mr-2 h-4 w-4" />
+                      <span>Dashboard</span>
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem asChild>
+                  <Link href="/profile">
+                    <UserIcon className="mr-2 h-4 w-4" />
+                    <span>My Profile</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/checkout">
+                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    <span>My Cart</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Log out</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Link href="/login" className='hidden sm:flex'>
+              <Button className="text-xs sm:text-sm lg:text-base px-3 sm:px-4">
+                <LogIn className="mr-1 sm:mr-2 h-4 w-4" />
+                Login
+              </Button>
+            </Link>
+          )}
 
-            <nav className="flex flex-col space-y-3 mt-5 px-4 text-base sm:text-lg">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    'transition-colors hover:text-primary whitespace-nowrap',
-                    pathname === link.href
-                      ? 'text-primary font-semibold'
-                      : 'text-gray-700'
-                  )}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-
-            <div className="mt-auto px-4 pb-6">
-              {!user && !loading && (
-                <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
-                  <Button className="w-full text-sm sm:text-base">
-                    <LogIn className="mr-2 h-4 w-4" />
-                    Login
-                  </Button>
-                </Link>
-              )}
-            </div>
-          </div>
-        </SheetContent>
-
-      </header>
-      {/* The main CartSheet is now triggered from the same button as the main cart icon */}
-      <CartSheet />
-    </Sheet>
+        </div>
+      </div>
+    </header>
   );
 };
 
