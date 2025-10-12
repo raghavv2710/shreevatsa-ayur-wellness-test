@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -78,21 +79,20 @@ const Header = () => {
           visible ? 'translate-y-0' : '-translate-y-full'
         )}
       >
-        {/* Balanced Grid Layout */}
-        <div className="grid grid-cols-3 items-center h-16 sm:h-20 lg:h-24 px-3 sm:px-6 md:px-10 lg:px-16 xl:px-20 2xl:px-28 w-full">
+        {/* Flexbox Layout for perfect spacing */}
+        <div className="flex justify-between items-center h-16 sm:h-20 lg:h-24 px-4 sm:px-6 md:px-10 lg:px-16 w-full">
           
-          {/* Left: Logo + Brand */}
-          <div className="flex items-center min-w-0">
+          {/* Left Side: Logo + Brand */}
+          <div className="flex-shrink-0">
             <Link
               href="/"
-              className="flex items-center space-x-2 sm:space-x-3 min-w-0"
+              className="flex items-center space-x-2 sm:space-x-3"
             >
               <Logo className="w-8 h-8 sm:w-12 sm:h-12 lg:w-16 lg:h-16 flex-shrink-0" />
               <span
                 className="
                   font-bold font-headline text-gray-900 leading-tight 
                   text-sm sm:text-xl md:text-2xl lg:text-3xl 
-                  break-words max-w-[130px] sm:max-w-[200px] md:max-w-[260px] lg:max-w-[320px] xl:max-w-[400px] 
                   line-clamp-2 text-balance
                 "
               >
@@ -102,7 +102,7 @@ const Header = () => {
           </div>
 
           {/* Center: Nav Links */}
-          <nav className="hidden md:flex justify-center items-center flex-wrap gap-x-4 lg:gap-x-8 text-sm sm:text-base lg:text-lg font-medium">
+          <nav className="hidden md:flex justify-center items-center gap-x-4 lg:gap-x-8 text-sm sm:text-base lg:text-lg font-medium">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -119,7 +119,7 @@ const Header = () => {
             ))}
           </nav>
 
-          {/* Right: Cart + Auth */}
+          {/* Right Side: Cart + Auth + Mobile Menu */}
           <div className="flex items-center justify-end space-x-1 sm:space-x-2 md:space-x-4 flex-shrink-0">
             {/* Cart */}
             <SheetTrigger asChild>
@@ -203,15 +203,15 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link href="/login">
-                <Button className="hidden sm:flex text-xs sm:text-sm lg:text-base px-3 sm:px-4">
+              <Link href="/login" className='hidden sm:flex'>
+                <Button className="text-xs sm:text-sm lg:text-base px-3 sm:px-4">
                   <LogIn className="mr-1 sm:mr-2 h-4 w-4" />
                   Login
                 </Button>
               </Link>
             )}
 
-            {/* Mobile Menu */}
+            {/* Mobile Menu Trigger */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
