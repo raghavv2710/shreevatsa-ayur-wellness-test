@@ -1,12 +1,12 @@
 'use server';
 
 import { products as allProducts } from '@/lib/products';
-import type { CartItem } from '@/lib/types';
+import type { CartItem, CheckoutFormData } from '@/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import sha256 from 'crypto-js/sha256';
 
 
-export async function processCheckout(cartItems: CartItem[]) {
+export async function processCheckout(cartItems: CartItem[], shippingInfo: CheckoutFormData) {
   // This function is now simplified as the core logic is moved to the payment API route.
   // We can still keep server-side validation here.
 

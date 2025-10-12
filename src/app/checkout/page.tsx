@@ -13,6 +13,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
+import { processCheckout } from '../actions';
 
 type CheckoutStep = 'details' | 'processing' | 'confirmation';
 
@@ -35,8 +36,27 @@ export default function CheckoutPage() {
     setStep('processing');
 
     try {
-      await updateUserShippingInfo(data);
+      // 1. Validate Address
+      const validationResponse = await fetch('/api/validate-address', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+      });
 
+      const validationResult = await validationResponse.json();
+
+      if (!validationResponse.ok || !validationResult.isValid) {
+          throw new Error(validationResult.message || 'Invalid shipping address. Please check and try again.');
+      }
+      
+      // 2. Update user profile
+      await updateUserShippingInfo(data);
+      
+      // 3. Process checkout and get payment details
+      await processCheckout(cart.map(item => ({ product: { id: item.productId, price: item.price }, quantity: item.quantity })), data);
+
+
+      // 4. Initiate payment
       const response = await fetch(`${APP_BASE_URL}/api/payment/initiate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -96,8 +116,8 @@ export default function CheckoutPage() {
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
         <div className="max-w-md">
           <Loader2 className="mx-auto h-16 w-16 animate-spin text-primary" />
-          <h1 className="mt-6 font-headline text-3xl font-bold">Redirecting to Payment...</h1>
-          <p className="mt-2 text-muted-foreground">Please wait while we securely transfer you to PhonePe.</p>
+          <h1 className="mt-6 font-headline text-3xl font-bold">Processing Your Order...</h1>
+          <p className="mt-2 text-muted-foreground">Validating address and preparing for payment. Please wait.</p>
         </div>
       </div>
     );

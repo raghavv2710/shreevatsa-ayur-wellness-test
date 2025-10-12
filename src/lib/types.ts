@@ -23,6 +23,7 @@ export interface CartItem {
   quantity: number;
   imageHint?: string;
   imageId?: string;
+  product: { id: string; price: number };
 }
 
 export interface AppUser extends FirebaseUser {
