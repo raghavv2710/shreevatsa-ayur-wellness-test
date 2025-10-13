@@ -13,7 +13,6 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { useSearchParams } from 'next/navigation';
-import { processCheckout } from '../actions';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 type CheckoutStep = 'details' | 'processing' | 'confirmation';
@@ -38,27 +37,43 @@ export default function CheckoutPage() {
       if (user) await updateUserShippingInfo(data);
 
       const cartData = cart.map(item => ({
-        product: { id: item.productId, price: item.price },
+        productId: item.productId,
+        name: item.name,
+        price: item.price,
         quantity: item.quantity
       }));
 
-      const paymentData = await processCheckout(cartData, data);
+      const response = await fetch(`/api/payment/initiate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cartItems: cartData,
+          shippingInfo: data,
+        }),
+      });
       
-      if (!paymentData.success || !paymentData.redirectUrl) {
-        throw new Error('Payment initiation failed.');
+      const paymentData = await response.json();
+
+      if (!response.ok || !paymentData.success) {
+        const msg = typeof paymentData.message === 'string'
+            ? paymentData.message
+            : JSON.stringify(paymentData.message || paymentData.error || {});
+        throw new Error(msg || 'Payment initiation failed.');
       }
 
-      window.location.href = paymentData.redirectUrl;
+      const paymentUrl = paymentData?.data?.instrumentResponse?.redirectInfo?.url;
+      if (!paymentUrl) {
+        throw new Error('Could not retrieve payment URL from PhonePe.');
+      }
+
+      window.location.href = paymentUrl;
 
     } catch (error: any) {
       console.error('❌ Checkout error:', error);
       setStep('details');
       toast({
         title: 'Checkout Error',
-        description:
-          typeof error?.message === 'string'
-            ? error.message
-            : 'There was a problem processing your order. Please try again.',
+        description: error.message,
         variant: 'destructive',
         duration: 9000,
       });
