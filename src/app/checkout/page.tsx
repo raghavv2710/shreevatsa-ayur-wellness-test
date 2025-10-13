@@ -26,7 +26,7 @@ export default function CheckoutPage() {
   const searchParams = useSearchParams();
   const paymentStatus = searchParams.get('status');
 
-  const shippingCost = totalPrice > 50 ? 0 : 5;
+  const shippingCost = totalPrice > 500 ? 0 : 50;
   const totalAmount = totalPrice + shippingCost;
   
 
@@ -36,7 +36,9 @@ export default function CheckoutPage() {
 
     try {
       // 1. Update user profile
-      await updateUserShippingInfo(data);
+      if (user) {
+        await updateUserShippingInfo(data);
+      }
       
       // 2. Process checkout and get payment details
       await processCheckout(cart.map(item => ({ product: { id: item.productId, price: item.price }, quantity: item.quantity })), data);
@@ -53,9 +55,14 @@ export default function CheckoutPage() {
 
       const paymentData = await response.json();
 
+      if (!response.ok) {
+        // Use the detailed error from the API if available
+        throw new Error(paymentData.error || paymentData.message || 'Payment initiation failed.');
+      }
+
       const paymentUrl = paymentData?.data?.instrumentResponse?.redirectInfo?.url;
-      if (!response.ok || !paymentUrl) {
-        throw new Error(paymentData?.message || 'Payment initiation failed.');
+      if (!paymentUrl) {
+         throw new Error(paymentData?.message || 'Could not retrieve payment URL.');
       }
 
       window.location.href = paymentUrl;
