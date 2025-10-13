@@ -29,34 +29,20 @@ export default function CheckoutPage() {
   const shippingCost = totalPrice > 50 ? 0 : 5;
   const totalAmount = totalPrice + shippingCost;
   
-  const APP_BASE_URL = process.env.NEXT_PUBLIC_APP_BASE_URL!;
 
   const handleDetailsSubmit = async (data: CheckoutFormData) => {
     setShippingInfo(data);
     setStep('processing');
 
     try {
-      // 1. Validate Address
-      const validationResponse = await fetch('/api/validate-address', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data),
-      });
-
-      const validationResult = await validationResponse.json();
-
-      if (!validationResponse.ok || !validationResult.isValid) {
-          throw new Error(validationResult.message || 'Invalid shipping address. Please check and try again.');
-      }
-      
-      // 2. Update user profile
+      // 1. Update user profile
       await updateUserShippingInfo(data);
       
-      // 3. Process checkout and get payment details
+      // 2. Process checkout and get payment details
       await processCheckout(cart.map(item => ({ product: { id: item.productId, price: item.price }, quantity: item.quantity })), data);
 
 
-      // 4. Initiate payment
+      // 3. Initiate payment
       const response = await fetch(`/api/payment/initiate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -117,7 +103,7 @@ export default function CheckoutPage() {
         <div className="max-w-md">
           <Loader2 className="mx-auto h-16 w-16 animate-spin text-primary" />
           <h1 className="mt-6 font-headline text-3xl font-bold">Processing Your Order...</h1>
-          <p className="mt-2 text-muted-foreground">Validating address and preparing for payment. Please wait.</p>
+          <p className="mt-2 text-muted-foreground">Preparing for payment. Please wait.</p>
         </div>
       </div>
     );
