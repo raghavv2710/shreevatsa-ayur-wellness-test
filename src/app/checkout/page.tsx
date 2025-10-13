@@ -35,49 +35,21 @@ export default function CheckoutPage() {
     setStep('processing');
 
     try {
-      // 1. Update user shipping info
       if (user) await updateUserShippingInfo(data);
 
-      // 2. Process checkout (server-side validation if any)
-      await processCheckout(
-        cart.map(item => ({
-          product: { id: item.productId, price: item.price },
-          quantity: item.quantity
-        })),
-        data
-      );
+      const cartData = cart.map(item => ({
+        product: { id: item.productId, price: item.price },
+        quantity: item.quantity
+      }));
 
-      // 3. Initiate payment
-      const response = await fetch(`/api/payment/initiate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: Math.round(totalAmount * 100)
-        })
-      });
-
-      const paymentData = await response.json();
-      console.log('🧾 Payment API response:', paymentData);
-
-      if (!response.ok || !paymentData.success) {
-        const msg =
-          typeof paymentData.message === 'string'
-            ? paymentData.message
-            : JSON.stringify(paymentData.message || paymentData.error || {});
-        
-        if (msg.includes('Server configuration error')) {
-           throw new Error("Payment gateway is not configured. Please check server environment variables.");
-        }
-        
-        throw new Error(msg || 'Payment initiation failed.');
+      const paymentData = await processCheckout(cartData, data);
+      
+      if (!paymentData.success || !paymentData.redirectUrl) {
+        throw new Error('Payment initiation failed.');
       }
 
-      const paymentUrl = paymentData?.data?.instrumentResponse?.redirectInfo?.url;
-      if (!paymentUrl) {
-        throw new Error('Could not retrieve payment URL. Check backend response.');
-      }
+      window.location.href = paymentData.redirectUrl;
 
-      window.location.href = paymentUrl;
     } catch (error: any) {
       console.error('❌ Checkout error:', error);
       setStep('details');
@@ -107,7 +79,6 @@ export default function CheckoutPage() {
     }
   }, [paymentStatus, clearCart, toast]);
 
-  // Empty Cart UI
   if (cart.length === 0 && paymentStatus !== 'success') {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
@@ -143,7 +114,7 @@ export default function CheckoutPage() {
             Your order has been placed successfully. A confirmation email will be sent shortly.
           </p>
           <p className="mt-2 text-muted-foreground">
-            Transaction ID: {searchParams.get('txId')}
+            Order ID: {searchParams.get('orderId')}
           </p>
           <Button asChild className="mt-8">
             <Link href="/">Return to Home</Link>
