@@ -76,7 +76,7 @@ export default function Footer() {
             &copy; {new Date().getFullYear()} Shreevatsa Ayur Wellness. All rights reserved.
           </p>
           <div className="flex space-x-4 mt-4 sm:mt-0">
-            <Link href="#" className="text-base text-muted-foreground hover:text-primary">Privacy Policy</Link>
+            <Link href="/privacy-policy" className="text-base text-muted-foreground hover:text-primary">Privacy Policy</Link>
             <Link href="/terms-and-conditions" className="text-base text-muted-foreground hover:text-primary">Terms & Conditions</Link>
           </div>
         </div>
