@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -37,7 +38,7 @@ export default function CheckoutPage() {
       // 1. Update user shipping info
       if (user) await updateUserShippingInfo(data);
 
-      // 2. Process checkout
+      // 2. Process checkout (server-side validation if any)
       await processCheckout(
         cart.map(item => ({
           product: { id: item.productId, price: item.price },
@@ -63,6 +64,11 @@ export default function CheckoutPage() {
           typeof paymentData.message === 'string'
             ? paymentData.message
             : JSON.stringify(paymentData.message || paymentData.error || {});
+        
+        if (msg.includes('Server configuration error')) {
+           throw new Error("Payment gateway is not configured. Please check server environment variables.");
+        }
+        
         throw new Error(msg || 'Payment initiation failed.');
       }
 
@@ -81,7 +87,8 @@ export default function CheckoutPage() {
           typeof error?.message === 'string'
             ? error.message
             : 'There was a problem processing your order. Please try again.',
-        variant: 'destructive'
+        variant: 'destructive',
+        duration: 9000,
       });
     }
   };
