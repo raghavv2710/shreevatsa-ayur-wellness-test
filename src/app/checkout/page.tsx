@@ -57,7 +57,7 @@ export default function CheckoutPage() {
 
 
       // 4. Initiate payment
-      const response = await fetch(`${APP_BASE_URL}/api/payment/initiate`, {
+      const response = await fetch(`/api/payment/initiate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
