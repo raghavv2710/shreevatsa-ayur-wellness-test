@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams } from 'next/navigation';
@@ -132,8 +133,8 @@ export default function ProductPage() {
                     src={img.url}
                     alt={`Thumbnail ${index + 1}`}
                     fill
-                    sizes="64px"
                     className="object-cover"
+                    sizes="64px"
                   />
                 </button>
               ))}

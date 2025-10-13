@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import crypto from 'crypto';
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
       redirectUrl: `${appBaseUrl}/api/payment/status/${merchantTransactionId}`,
       redirectMode: 'POST',
       callbackUrl: `${appBaseUrl}/api/payment/status/${merchantTransactionId}`,
-      mobileNumber: '9999999999',
+      mobileNumber: '9999999999', // A dummy number, as per PhonePe's sandbox guidelines
       paymentInstrument: {
         type: 'PAY_PAGE'
       }
@@ -52,10 +53,10 @@ export async function POST(request: Request) {
 
     const payload = JSON.stringify(data);
     const payloadBase64 = Buffer.from(payload).toString('base64');
-
-    const stringToHash = `${payloadBase64}/pg/v1/pay${saltKey}`;
-    const hash = crypto.createHash('sha256').update(stringToHash).digest('hex');
-    const xVerify = `${hash}###${saltIndex}`;
+    
+    const stringToHash = payloadBase64 + '/pg/v1/pay' + saltKey;
+    const sha256 = crypto.createHash('sha256').update(stringToHash).digest('hex');
+    const xVerify = sha256 + '###' + saltIndex;
 
     const response = await fetch(`${phonepeHostUrl}/pg/v1/pay`, {
       method: 'POST',
