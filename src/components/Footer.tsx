@@ -59,7 +59,7 @@ export default function Footer() {
               <ul className="mt-4 space-y-2">
                 <li><Link href="/contact" className="text-base text-secondary-foreground hover:text-primary">Contact Us</Link></li>
                 <li><a href="#" className="text-base text-secondary-foreground hover:text-primary">FAQs</a></li>
-                <li><Link href="/refund-policy" className="text-base text-secondary-foreground hover:text-primary">Shipping & Returns</Link></li>
+                <li><Link href="/shipping-and-returns" className="text-base text-secondary-foreground hover:text-primary">Shipping & Returns</Link></li>
                  {isAdmin && (
                   <li>
                     <Link href="/admin" className="text-base text-secondary-foreground hover:text-primary">

@@ -1,17 +1,48 @@
 
-export default function RefundPolicyPage() {
+export default function ShippingAndReturnsPage() {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
       <article className="prose prose-lg mx-auto text-justify">
         <header className="text-center mb-10">
           <h1 className="font-headline text-4xl md:text-5xl font-bold text-primary mb-4">
-            Refund & Cancellation Policy
+            Shipping & Returns Policy
           </h1>
           <p className="text-muted-foreground">
-            At Shreevatsa Ayur Wellness, we are committed to ensuring your satisfaction with our products. This policy outlines the procedures for cancellations, returns, and refunds for products purchased through our website.
+            This page outlines our procedures for shipping, cancellations, returns, and refunds for products purchased through our website.
           </p>
         </header>
 
+        {/* --- Shipping Policy --- */}
+        <section className="mt-10">
+          <h2 className="font-headline text-2xl text-primary mb-4">
+            Shipping & Delivery
+          </h2>
+          <ul className="list-disc pl-6 space-y-2">
+            <li>
+              Orders are shipped through registered domestic courier companies and/or speed post only.
+            </li>
+            <li>
+              We strive to ship orders within <strong>3 to 5 business days</strong> from the date of payment confirmation, or as per the delivery date agreed upon at the time of order confirmation.
+            </li>
+            <li>
+              The delivery of the shipment is subject to the norms of the courier company or postal authority. Shreevatsa Ayur Wellness shall not be liable for any delay in delivery caused by the courier company.
+            </li>
+            <li>
+              Delivery of all orders will be made to the address provided by you at the time of purchase.
+            </li>
+            <li>
+              Delivery confirmation will be sent to the email ID you specified during registration.
+            </li>
+            <li>
+              Any shipping costs levied at the time of purchase are non-refundable.
+            </li>
+            <li>
+              For any issues regarding your order or our services, please contact our helpdesk at <a href="mailto:shreevatsaayurwellness@gmail.com" className="text-primary hover:underline">shreevatsaayurwellness@gmail.com</a>.
+            </li>
+          </ul>
+        </section>
+
+        {/* --- Refund & Cancellation Policy --- */}
         <section className="mt-10">
           <h2 className="font-headline text-2xl text-primary mb-4">
             Order Cancellation
