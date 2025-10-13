@@ -1,33 +1,24 @@
 
 import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 
+// This handles the server-to-server callback from PhonePe
 export async function POST(request: Request, { params }: { params: { merchantTransactionId: string } }) {
     try {
         const { merchantTransactionId } = params;
         const formData = await request.formData();
         const responseData = Object.fromEntries(formData.entries());
 
-        // In a real application, you would now verify the transaction status and signature
-        // from PhonePe. For this example, we will just log the response and redirect.
         console.log("Payment Callback Received for:", merchantTransactionId);
         console.log("Response Data:", responseData);
 
-        // This is a simplified redirect. In a real app, you'd have a dedicated
-        // success or failure page and pass some state.
         const appBaseUrl = process.env.NEXT_PUBLIC_APP_BASE_URL;
 
+        // In a real app, you would verify the checksum from PhonePe here
+        // before updating the order status in your database.
+
         if (responseData.code === 'PAYMENT_SUCCESS') {
-             // Here you would typically:
-             // 1. Verify the checksum from PhonePe to ensure the request is legitimate.
-             // 2. Query your database for the order with `merchantTransactionId`.
-             // 3. Update the order status to "Paid".
-             // 4. Redirect to a success page.
             return NextResponse.redirect(`${appBaseUrl}/checkout?status=success&txId=${merchantTransactionId}`, 302);
         } else {
-             // Handle other statuses (e.g., 'PAYMENT_ERROR', 'PAYMENT_PENDING')
-             // 1. Update order status in your DB.
-             // 2. Redirect to a failure/pending page.
             return NextResponse.redirect(`${appBaseUrl}/checkout?status=failure&txId=${merchantTransactionId}`, 302);
         }
 
@@ -37,39 +28,63 @@ export async function POST(request: Request, { params }: { params: { merchantTra
     }
 }
 
-// This GET endpoint is for client-side status checking (e.g., with Postman or a client-side fetch)
+// This endpoint allows the client-side to poll for transaction status
 export async function GET(request: Request, { params }: { params: { merchantTransactionId: string } }) {
     try {
         const { merchantTransactionId } = params;
         
-        if (!process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID || !process.env.PHONEPE_SALT_KEY || !process.env.PHONEPE_SALT_INDEX) {
-            throw new Error("PhonePe credentials are not set.");
+        const requiredEnvVars = [
+            'PHONEPE_CLIENT_ID',
+            'PHONEPE_CLIENT_SECRET',
+            'PHONEPE_CLIENT_VERSION',
+            'PHONEPE_HOST_URL',
+        ];
+
+        const missing = requiredEnvVars.filter(v => !process.env[v]);
+        if (missing.length > 0) {
+          throw new Error(`Server configuration error: Missing PhonePe credentials. Missing: ${missing.join(', ')}`);
         }
 
-        const merchantId = process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID;
-        const saltKey = process.env.PHONEPE_SALT_KEY;
-        const saltIndex = process.env.PHONEPE_SALT_INDEX;
+        const {
+          PHONEPE_CLIENT_ID,
+          PHONEPE_CLIENT_SECRET,
+          PHONEPE_CLIENT_VERSION,
+          PHONEPE_HOST_URL
+        } = process.env;
 
-        const stringToHash = `/pg/v1/status/${merchantId}/${merchantTransactionId}${saltKey}`;
-        const hash = crypto.createHash('sha256').update(stringToHash).digest('hex');
-        const xVerify = `${hash}###${saltIndex}`;
+        // 1. Get OAuth token
+        const tokenResponse = await fetch(`${PHONEPE_HOST_URL}/v1/oauth/token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                client_id: PHONEPE_CLIENT_ID!,
+                client_secret: PHONEPE_CLIENT_SECRET!,
+                client_version: PHONEPE_CLIENT_VERSION!,
+                grant_type: 'client_credentials'
+            })
+        });
 
-        const phonepeHostUrl = process.env.PHONEPE_HOST_URL;
+        const tokenData = await tokenResponse.json();
+        if (!tokenResponse.ok || !tokenData.access_token) {
+            throw new Error('Failed to obtain PhonePe access token for status check.');
+        }
+
+        const accessToken = tokenData.access_token;
         
-        const response = await fetch(`${phonepeHostUrl}/pg/v1/status/${merchantId}/${merchantTransactionId}`, {
+        // 2. Check Order Status
+        const statusResponse = await fetch(`${PHONEPE_HOST_URL}/checkout/v2/order/${merchantTransactionId}/status`, {
             method: 'GET',
             headers: {
+                'Authorization': `Bearer ${accessToken}`,
                 'Content-Type': 'application/json',
-                'X-VERIFY': xVerify,
-                'X-MERCHANT-ID': merchantId,
             },
         });
 
-        if (!response.ok) {
-            throw new Error(`PhonePe status check API failed with status: ${response.status}`);
+        if (!statusResponse.ok) {
+            throw new Error(`PhonePe status check API failed with status: ${statusResponse.status}`);
         }
 
-        const data = await response.json();
+        const data = await statusResponse.json();
 
         return NextResponse.json(data);
     } catch (error: any) {
