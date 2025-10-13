@@ -1,3 +1,4 @@
+
 'use client';
 
 import ForgotPassword from '@/components/auth/ForgotPassword';

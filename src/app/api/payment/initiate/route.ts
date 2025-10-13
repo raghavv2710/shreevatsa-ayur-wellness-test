@@ -1,4 +1,3 @@
-
 import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import crypto from 'crypto';
@@ -22,9 +21,9 @@ export async function POST(request: Request) {
 
     const missingVars = requiredEnvVars.filter(v => !process.env[v]);
     if (missingVars.length > 0) {
-      console.error(`Missing PhonePe environment variables: ${missingVars.join(', ')}`);
+      console.error(`❌ Missing PhonePe environment variables: ${missingVars.join(', ')}`);
       return NextResponse.json(
-        { message: 'Server configuration error. Contact admin.' },
+        { success: false, message: 'Server configuration error. Contact admin.' },
         { status: 500 }
       );
     }
@@ -37,16 +36,15 @@ export async function POST(request: Request) {
 
     const merchantTransactionId = uuidv4();
 
-    // Construct data as per PhonePe docs
     const data = {
-      merchantId: merchantId,
-      merchantTransactionId: merchantTransactionId,
+      merchantId,
+      merchantTransactionId,
       merchantUserId: `MUID-${uuidv4()}`,
-      amount: amount, // Amount is in paise
+      amount, // Amount in paise
       redirectUrl: `${appBaseUrl}/api/payment/status/${merchantTransactionId}`,
       redirectMode: 'POST',
       callbackUrl: `${appBaseUrl}/api/payment/status/${merchantTransactionId}`,
-      mobileNumber: '9999999999', // A dummy number, as per sandbox requirements
+      mobileNumber: '9999999999',
       paymentInstrument: {
         type: 'PAY_PAGE'
       }
@@ -55,12 +53,10 @@ export async function POST(request: Request) {
     const payload = JSON.stringify(data);
     const payloadBase64 = Buffer.from(payload).toString('base64');
 
-    // Hashing as required by PhonePe (base64 payload + path + saltKey)
     const stringToHash = `${payloadBase64}/pg/v1/pay${saltKey}`;
     const hash = crypto.createHash('sha256').update(stringToHash).digest('hex');
     const xVerify = `${hash}###${saltIndex}`;
 
-    // POST to PhonePe
     const response = await fetch(`${phonepeHostUrl}/pg/v1/pay`, {
       method: 'POST',
       headers: {
@@ -72,19 +68,26 @@ export async function POST(request: Request) {
     });
 
     const responseData = await response.json();
+    console.log('📦 PhonePe API Response:', responseData);
 
     if (!response.ok || !responseData.success) {
-      console.error('PhonePe API Error Response:', responseData);
-      // Forward the specific error message from PhonePe
+      const errorMessage = responseData.message || responseData.code || 'Unknown error from PhonePe.';
       return NextResponse.json(
-        { message: `PhonePe Error: ${responseData.message}`, error: responseData },
-        { status: 502 } // Bad Gateway, as we got an invalid response from upstream
+        { success: false, message: `PhonePe Error: ${errorMessage}`, data: responseData },
+        { status: 502 }
       );
     }
 
-    return NextResponse.json(responseData);
+    return NextResponse.json({
+      success: true,
+      message: 'Payment initiation successful.',
+      data: responseData.data
+    });
   } catch (error: any) {
-    console.error('Initiate Payment Error:', error);
-    return NextResponse.json({ message: 'Failed to process payment initiation.', error: error.message }, { status: 500 });
+    console.error('❌ Initiate Payment Error:', error);
+    return NextResponse.json(
+      { success: false, message: error.message || 'Failed to process payment initiation.' },
+      { status: 500 }
+    );
   }
 }

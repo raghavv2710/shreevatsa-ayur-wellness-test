@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -28,21 +27,23 @@ export default function CheckoutPage() {
 
   const shippingCost = totalPrice > 500 ? 0 : 50;
   const totalAmount = totalPrice + shippingCost;
-  
 
   const handleDetailsSubmit = async (data: CheckoutFormData) => {
     setShippingInfo(data);
     setStep('processing');
 
     try {
-      // 1. Update user profile
-      if (user) {
-        await updateUserShippingInfo(data);
-      }
-      
-      // 2. Process checkout and get payment details
-      await processCheckout(cart.map(item => ({ product: { id: item.productId, price: item.price }, quantity: item.quantity })), data);
+      // 1. Update user shipping info
+      if (user) await updateUserShippingInfo(data);
 
+      // 2. Process checkout
+      await processCheckout(
+        cart.map(item => ({
+          product: { id: item.productId, price: item.price },
+          quantity: item.quantity
+        })),
+        data
+      );
 
       // 3. Initiate payment
       const response = await fetch(`/api/payment/initiate`, {
@@ -54,24 +55,31 @@ export default function CheckoutPage() {
       });
 
       const paymentData = await response.json();
+      console.log('🧾 Payment API response:', paymentData);
 
-      if (!response.ok) {
-        // Use the detailed error from the API if available
-        throw new Error(paymentData.error || paymentData.message || 'Payment initiation failed.');
+      if (!response.ok || !paymentData.success) {
+        const msg =
+          typeof paymentData.message === 'string'
+            ? paymentData.message
+            : JSON.stringify(paymentData.message || paymentData.error || {});
+        throw new Error(msg || 'Payment initiation failed.');
       }
 
       const paymentUrl = paymentData?.data?.instrumentResponse?.redirectInfo?.url;
       if (!paymentUrl) {
-         throw new Error(paymentData?.message || 'Could not retrieve payment URL.');
+        throw new Error('Could not retrieve payment URL. Check backend response.');
       }
 
       window.location.href = paymentUrl;
     } catch (error: any) {
-      console.error('Checkout error:', error);
+      console.error('❌ Checkout error:', error);
       setStep('details');
       toast({
         title: 'Checkout Error',
-        description: error.message || 'There was a problem processing your order. Please try again.',
+        description:
+          typeof error?.message === 'string'
+            ? error.message
+            : 'There was a problem processing your order. Please try again.',
         variant: 'destructive'
       });
     }
@@ -91,12 +99,14 @@ export default function CheckoutPage() {
     }
   }, [paymentStatus, clearCart, toast]);
 
-  // UI states
+  // Empty Cart UI
   if (cart.length === 0 && paymentStatus !== 'success') {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
         <h1 className="font-headline text-3xl">Your Cart is Empty</h1>
-        <p className="mt-2 text-muted-foreground">Add some products to your cart before checking out.</p>
+        <p className="mt-2 text-muted-foreground">
+          Add some products to your cart before checking out.
+        </p>
         <Button asChild className="mt-6">
           <Link href="/products">Continue Shopping</Link>
         </Button>
@@ -107,11 +117,9 @@ export default function CheckoutPage() {
   if (step === 'processing') {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
-        <div className="max-w-md">
-          <Loader2 className="mx-auto h-16 w-16 animate-spin text-primary" />
-          <h1 className="mt-6 font-headline text-3xl font-bold">Processing Your Order...</h1>
-          <p className="mt-2 text-muted-foreground">Preparing for payment. Please wait.</p>
-        </div>
+        <Loader2 className="mx-auto h-16 w-16 animate-spin text-primary" />
+        <h1 className="mt-6 font-headline text-3xl font-bold">Processing Your Order...</h1>
+        <p className="mt-2 text-muted-foreground">Preparing for payment. Please wait.</p>
       </div>
     );
   }
@@ -120,9 +128,6 @@ export default function CheckoutPage() {
     return (
       <div className="container mx-auto flex min-h-[60vh] flex-col items-center justify-center text-center">
         <div className="max-w-lg">
-          <div className="flex justify-center items-center space-x-2 mb-6">
-            <span className="text-3xl font-bold font-sans">PhonePe</span>
-          </div>
           <h1 className="font-headline text-4xl font-bold text-primary">
             Thank You For Your Order!
           </h1>
@@ -154,9 +159,10 @@ export default function CheckoutPage() {
         <div className="bg-muted/30 p-6 rounded-lg">
           <h3 className="font-headline text-2xl mb-4">Order Summary</h3>
           <div className="space-y-4">
-            {cart.map((item) => {
-              const placeholder = PlaceHolderImages.find((p) => p.id === item.imageId);
-              const imageUrl = placeholder?.imageUrl ?? 'https://picsum.photos/seed/placeholder/100/100';
+            {cart.map(item => {
+              const placeholder = PlaceHolderImages.find(p => p.id === item.imageId);
+              const imageUrl =
+                placeholder?.imageUrl ?? 'https://picsum.photos/seed/placeholder/100/100';
               return (
                 <div key={item.productId} className="flex items-center justify-between">
                   <div className="flex items-center gap-4">

@@ -132,8 +132,8 @@ export default function ProductPage() {
                     src={img.url}
                     alt={`Thumbnail ${index + 1}`}
                     fill
-                    className="object-cover"
                     sizes="64px"
+                    className="object-cover"
                   />
                 </button>
               ))}
