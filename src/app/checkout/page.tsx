@@ -57,7 +57,6 @@ export default function CheckoutPage() {
       if (!response.ok || !paymentData.success) {
         let msg = 'Payment initiation failed. Please try again.';
         if (paymentData.message) {
-            // Handle both string and object messages
             msg = typeof paymentData.message === 'string' 
                 ? paymentData.message 
                 : JSON.stringify(paymentData.message);

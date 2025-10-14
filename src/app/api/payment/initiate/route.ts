@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
 import type { CartItem } from '@/lib/types';
@@ -70,9 +71,10 @@ export async function POST(request: Request) {
       merchantOrderId: merchantOrderId,
       amount: amountInPaise,
       merchantUserId: `MUID-${uuidv4()}`,
-      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantOrderId}`,
-      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/checkout?status=success&orderId=${merchantOrderId}`, // Redirect to frontend
-      redirectMode: 'POST', // Use POST for server-to-server callback
+      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/checkout?status=success&orderId=${merchantOrderId}`, // User returns here
+      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantOrderId}`, // Server-to-server callback
+      redirectMode: 'POST', 
+      mobileNumber: shippingInfo.phone, // Added mandatory mobile number
       paymentInstrument: {
           type: "PAY_PAGE"
       }
@@ -92,8 +94,10 @@ export async function POST(request: Request) {
 
     if (!paymentResponse.ok || !responseData.success) {
       const errMsg = responseData.message || 'PhonePe payment initiation failed.';
+      // Give a more specific error for bad requests
+      const finalMessage = paymentResponse.status === 400 ? `Bad Request: ${errMsg}` : `PhonePe Error: ${errMsg}`;
       return NextResponse.json(
-        { success: false, message: `PhonePe Error: ${errMsg}`, data: responseData },
+        { success: false, message: finalMessage, data: responseData },
         { status: 502 }
       );
     }
