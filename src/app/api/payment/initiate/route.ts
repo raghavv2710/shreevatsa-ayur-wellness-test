@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { v4 as uuidv4 } from 'uuid';
-import crypto from 'crypto';
 import type { CartItem } from '@/lib/types';
 
 interface PaymentRequestBody {
@@ -13,9 +12,9 @@ export async function POST(request: Request) {
     const { cartItems, shippingInfo } = (await request.json()) as PaymentRequestBody;
 
     const requiredEnvVars = [
-      'NEXT_PUBLIC_PHONEPE_MERCHANT_ID',
-      'PHONEPE_SALT_KEY',
-      'PHONEPE_SALT_INDEX',
+      'PHONEPE_CLIENT_ID',
+      'PHONEPE_CLIENT_SECRET',
+      'PHONEPE_CLIENT_VERSION',
       'PHONEPE_HOST_URL',
       'NEXT_PUBLIC_APP_BASE_URL',
     ];
@@ -29,76 +28,82 @@ export async function POST(request: Request) {
       );
     }
 
-    // Clean env vars (remove any quotes accidentally added)
-    const NEXT_PUBLIC_PHONEPE_MERCHANT_ID = process.env.NEXT_PUBLIC_PHONEPE_MERCHANT_ID!.replace(/['"]/g, '');
-    const PHONEPE_SALT_KEY = process.env.PHONEPE_SALT_KEY!.replace(/['"]/g, '');
-    const PHONEPE_SALT_INDEX = process.env.PHONEPE_SALT_INDEX!.replace(/['"]/g, '');
-    const PHONEPE_HOST_URL = process.env.PHONEPE_HOST_URL!.replace(/['"]/g, '');
-    const NEXT_PUBLIC_APP_BASE_URL = process.env.NEXT_PUBLIC_APP_BASE_URL!.replace(/['"]/g, '');
+    const {
+      PHONEPE_CLIENT_ID,
+      PHONEPE_CLIENT_SECRET,
+      PHONEPE_CLIENT_VERSION,
+      PHONEPE_HOST_URL,
+      NEXT_PUBLIC_APP_BASE_URL,
+    } = process.env;
 
-    // Step 1: Calculate total amount
-    let totalAmount = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
-    const shippingCost = totalAmount > 500 ? 0 : 50;
-    totalAmount += shippingCost;
-    const amountInPaise = Math.round(totalAmount * 100);
-
-    const merchantTransactionId = `MT-${uuidv4().slice(0, 29)}`;
-
-    // Step 2: Create the payload
-    const payload = {
-      merchantId: NEXT_PUBLIC_PHONEPE_MERCHANT_ID,
-      merchantTransactionId,
-      merchantUserId: `MUID-${uuidv4()}`,
-      amount: amountInPaise,
-      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/checkout?status=success&orderId=${merchantTransactionId}`,
-      redirectMode: 'POST',
-      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
-      mobileNumber: shippingInfo.phone,
-      paymentInstrument: {
-        type: 'PAY_PAGE',
-      },
-    };
-
-    // Step 3: Encode + sign the payload
-    const base64Payload = Buffer.from(JSON.stringify(payload)).toString('base64');
-    const path = '/pg/v1/pay';
-    const checksum = crypto
-      .createHash('sha256')
-      .update(base64Payload + path + PHONEPE_SALT_KEY)
-      .digest('hex');
-
-    const xVerify = `${checksum}###${PHONEPE_SALT_INDEX}`;
-
-    // Step 4: Call PhonePe API
-    const response = await fetch(`${PHONEPE_HOST_URL}${path}`, {
+    // Step 1: Get OAuth token
+    const tokenResponse = await fetch(`${PHONEPE_HOST_URL}/v1/oauth/token`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-VERIFY': xVerify,
-        'X-MERCHANT-ID': NEXT_PUBLIC_PHONEPE_MERCHANT_ID, // ✅ Add this line
-      },
-      body: JSON.stringify({ request: base64Payload }),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: PHONEPE_CLIENT_ID!,
+        client_secret: PHONEPE_CLIENT_SECRET!,
+        client_version: PHONEPE_CLIENT_VERSION!,
+        grant_type: 'client_credentials',
+      }),
     });
 
-    const result = await response.json();
-    console.log('📦 PhonePe Payment API Response:', JSON.stringify(result, null, 2));
-
-    // Step 5: Handle errors
-    if (!response.ok || !result.success) {
-      const errMsg = result.message || 'PhonePe payment initiation failed.';
-      console.error('❌ PhonePe Error:', errMsg);
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      console.error('❌ OAuth Token Error:', tokenData);
       return NextResponse.json(
-        { success: false, message: `PhonePe Error: ${errMsg}`, data: result },
+        { success: false, message: 'Failed to obtain PhonePe access token.', data: tokenData },
         { status: 502 }
       );
     }
 
-    // Step 6: Success
+    const accessToken = tokenData.access_token;
+    const merchantOrderId = `MT-${uuidv4().slice(0, 29)}`;
+
+    let subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const shippingCost = subtotal > 500 ? 0 : 50;
+    const totalAmount = subtotal + shippingCost;
+    const amountInPaise = Math.round(totalAmount * 100);
+
+    // Step 2: Initiate Payment
+    const paymentPayload = {
+      merchantOrderId: merchantOrderId,
+      amount: amountInPaise,
+      merchantUserId: `MUID-${uuidv4()}`,
+      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantOrderId}`,
+      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/checkout?status=success&orderId=${merchantOrderId}`, // Redirect to frontend
+      redirectMode: 'POST', // Use POST for server-to-server callback
+      paymentInstrument: {
+          type: "PAY_PAGE"
+      }
+    };
+
+    const paymentResponse = await fetch(`${PHONEPE_HOST_URL}/checkout/v2/pay`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(paymentPayload),
+    });
+
+    const responseData = await paymentResponse.json();
+    console.log('📦 PhonePe Payment API Response:', responseData);
+
+    if (!paymentResponse.ok || !responseData.success) {
+      const errMsg = responseData.message || 'PhonePe payment initiation failed.';
+      return NextResponse.json(
+        { success: false, message: `PhonePe Error: ${errMsg}`, data: responseData },
+        { status: 502 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Payment initiation successful.',
-      data: result.data,
+      data: responseData.data,
     });
+
   } catch (error: any) {
     console.error('❌ Payment API Error:', error);
     return NextResponse.json(

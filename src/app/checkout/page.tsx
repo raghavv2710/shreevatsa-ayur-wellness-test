@@ -55,12 +55,19 @@ export default function CheckoutPage() {
       const paymentData = await response.json();
 
       if (!response.ok || !paymentData.success) {
-        const msg = typeof paymentData.message === 'string'
-            ? paymentData.message
-            : JSON.stringify(paymentData.message || paymentData.error || {});
-        throw new Error(msg || 'Payment initiation failed.');
+        let msg = 'Payment initiation failed. Please try again.';
+        if (paymentData.message) {
+            // Handle both string and object messages
+            msg = typeof paymentData.message === 'string' 
+                ? paymentData.message 
+                : JSON.stringify(paymentData.message);
+        }
+        if (msg.includes("Server configuration error")) {
+            msg = "There is a problem with the payment gateway configuration. Please contact support.";
+        }
+        throw new Error(msg);
       }
-
+      
       const paymentUrl = paymentData?.data?.instrumentResponse?.redirectInfo?.url;
       if (!paymentUrl) {
         throw new Error('Could not retrieve payment URL from PhonePe.');
