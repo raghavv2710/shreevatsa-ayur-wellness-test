@@ -50,8 +50,6 @@ export default function Footer() {
               <h3 className="font-semibold tracking-wider uppercase text-foreground">About</h3>
               <ul className="mt-4 space-y-2">
                 <li><Link href="/about" className="text-base text-secondary-foreground hover:text-primary">Our Story</Link></li>
-                <li><a href="#" className="text-base text-secondary-foreground hover:text-primary">Careers</a></li>
-                <li><a href="#" className="text-base text-secondary-foreground hover:text-primary">Press</a></li>
               </ul>
             </div>
             <div>
