@@ -32,36 +32,36 @@ export default function CheckoutPage() {
   const handleDetailsSubmit = async (data: CheckoutFormData) => {
     setShippingInfo(data);
     setStep('processing');
-
+  
     try {
       if (user) await updateUserShippingInfo(data);
-
+  
       const cartData = cart.map(item => ({
         productId: item.productId,
         name: item.name,
         price: item.price,
         quantity: item.quantity
       }));
-
+  
       const response = await fetch(`/api/payment/initiate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           cartItems: cartData,
           shippingInfo: data,
+          totalAmount: totalAmount, // Pass total amount
+          phone: data.phone, // Pass phone number
         }),
       });
       
       const paymentData = await response.json();
-
+  
       if (!response.ok || !paymentData.success) {
         let msg = 'Payment initiation failed. Please try again.';
         if (paymentData.message) {
-            msg = typeof paymentData.message === 'string' 
-                ? paymentData.message 
-                : JSON.stringify(paymentData.message);
+            msg = `PhonePe Error: ${paymentData.message}`;
         }
-        if (msg.includes("Server configuration error")) {
+        if (msg.toLowerCase().includes('missing')) {
             msg = "There is a problem with the payment gateway configuration. Please contact support.";
         }
         throw new Error(msg);
@@ -69,11 +69,12 @@ export default function CheckoutPage() {
       
       const paymentUrl = paymentData?.data?.instrumentResponse?.redirectInfo?.url;
       if (!paymentUrl) {
-        throw new Error('Could not retrieve payment URL from PhonePe.');
+        console.error('Payment initiation succeeded but no redirect URL found:', paymentData);
+        throw new Error('Could not retrieve payment URL from PhonePe. Check server logs for the raw response.');
       }
-
+  
       window.location.href = paymentUrl;
-
+  
     } catch (error: any) {
       console.error('❌ Checkout error:', error);
       setStep('details');

@@ -1,117 +1,93 @@
-
-import { NextResponse } from 'next/server';
-import { v4 as uuidv4 } from 'uuid';
-import type { CartItem } from '@/lib/types';
-
-interface PaymentRequestBody {
-  cartItems: Omit<CartItem, 'product'>[];
-  shippingInfo: any;
-}
+import { NextResponse } from "next/server";
+import { v4 as uuidv4 } from "uuid";
+import crypto from "crypto";
 
 export async function POST(request: Request) {
   try {
-    const { cartItems, shippingInfo } = (await request.json()) as PaymentRequestBody;
-
-    const requiredEnvVars = [
-      'PHONEPE_CLIENT_ID',
-      'PHONEPE_CLIENT_SECRET',
-      'PHONEPE_CLIENT_VERSION',
-      'PHONEPE_HOST_URL',
-      'NEXT_PUBLIC_APP_BASE_URL',
-    ];
-
-    const missing = requiredEnvVars.filter((v) => !process.env[v]);
-    if (missing.length > 0) {
-      console.error(`❌ Missing ENV vars: ${missing.join(', ')}`);
-      return NextResponse.json(
-        { success: false, message: 'Server configuration error.' },
-        { status: 500 }
-      );
-    }
+    const { cartItems, shippingInfo } = await request.json();
 
     const {
       PHONEPE_CLIENT_ID,
       PHONEPE_CLIENT_SECRET,
-      PHONEPE_CLIENT_VERSION,
       PHONEPE_HOST_URL,
       NEXT_PUBLIC_APP_BASE_URL,
     } = process.env;
 
-    // Step 1: Get OAuth token
-    const tokenResponse = await fetch(`${PHONEPE_HOST_URL}/v1/oauth/token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        client_id: PHONEPE_CLIENT_ID!,
-        client_secret: PHONEPE_CLIENT_SECRET!,
-        client_version: PHONEPE_CLIENT_VERSION!,
-        grant_type: 'client_credentials',
-      }),
-    });
-
-    const tokenData = await tokenResponse.json();
-    if (!tokenResponse.ok || !tokenData.access_token) {
-      console.error('❌ OAuth Token Error:', tokenData);
-      return NextResponse.json(
-        { success: false, message: 'Failed to obtain PhonePe access token.', data: tokenData },
-        { status: 502 }
-      );
+    if (!PHONEPE_CLIENT_ID || !PHONEPE_CLIENT_SECRET || !PHONEPE_HOST_URL) {
+      throw new Error("Missing PhonePe credentials in .env file");
     }
 
-    const accessToken = tokenData.access_token;
-    const merchantOrderId = `MT-${uuidv4().slice(0, 29)}`;
+    const merchantTransactionId = `MT-${uuidv4().replace(/-/g, "").slice(0, 29)}`;
 
-    let subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+    const subtotal = cartItems.reduce(
+      (acc: number, item: any) => acc + item.price * item.quantity,
+      0
+    );
     const shippingCost = subtotal > 500 ? 0 : 50;
     const totalAmount = subtotal + shippingCost;
     const amountInPaise = Math.round(totalAmount * 100);
 
-    // Step 2: Initiate Payment
-    const paymentPayload = {
-      merchantOrderId: merchantOrderId,
+    // ✅ Create payment payload
+    const payload = {
+      merchantId: PHONEPE_CLIENT_ID,
+      merchantTransactionId,
       amount: amountInPaise,
-      merchantUserId: `MUID-${uuidv4()}`,
-      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/checkout?status=success&orderId=${merchantOrderId}`, // User returns here
-      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantOrderId}`, // Server-to-server callback
-      redirectMode: 'POST', 
-      mobileNumber: shippingInfo.phone, // Added mandatory mobile number
+      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
+      redirectMode: "POST",
+      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
       paymentInstrument: {
-          type: "PAY_PAGE"
-      }
+        type: "PAY_PAGE",
+      },
     };
 
-    const paymentResponse = await fetch(`${PHONEPE_HOST_URL}/checkout/v2/pay`, {
-      method: 'POST',
+    // ✅ Encode payload in Base64
+    const payloadBase64 = Buffer.from(JSON.stringify(payload)).toString("base64");
+
+    // ✅ Generate X-VERIFY hash using SHA256
+    const hashString = payloadBase64 + "/pg/v1/pay" + PHONEPE_CLIENT_SECRET;
+    const sha256Hash = crypto.createHash("sha256").update(hashString).digest("hex");
+    const xVerify = sha256Hash + "###1"; // 1 = salt index or version
+
+    // ✅ Make API call
+    const response = await fetch(`${PHONEPE_HOST_URL}/pg/v1/pay`, {
+      method: "POST",
       headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
+        accept: "application/json",
+        "Content-Type": "application/json",
+        "X-VERIFY": xVerify,
+        "X-CALLBACK-URL": `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
       },
-      body: JSON.stringify(paymentPayload),
+      body: JSON.stringify({ request: payloadBase64 }),
     });
 
-    const responseData = await paymentResponse.json();
-    console.log('📦 PhonePe Payment API Response:', responseData);
+    const data = await response.json();
+    console.log("📦 PhonePe API Response:", data);
 
-    if (!paymentResponse.ok || !responseData.success) {
-      const errMsg = responseData.message || 'PhonePe payment initiation failed.';
-      // Give a more specific error for bad requests
-      const finalMessage = paymentResponse.status === 400 ? `Bad Request: ${errMsg}` : `PhonePe Error: ${errMsg}`;
-      return NextResponse.json(
-        { success: false, message: finalMessage, data: responseData },
-        { status: 502 }
-      );
+    if (!data.success) {
+      throw new Error(data.message || "PhonePe request failed");
+    }
+
+    const redirectUrl =
+      data?.data?.instrumentResponse?.redirectInfo?.url ||
+      data?.data?.redirectUrl ||
+      null;
+
+    if (!redirectUrl) {
+      throw new Error("No redirect URL found in PhonePe response");
     }
 
     return NextResponse.json({
       success: true,
-      message: 'Payment initiation successful.',
-      data: responseData.data,
+      message: "Payment initiated successfully",
+      data: {
+        paymentUrl: redirectUrl,
+        merchantTransactionId,
+      },
     });
-
   } catch (error: any) {
-    console.error('❌ Payment API Error:', error);
+    console.error("❌ Payment API Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || 'Unexpected payment error.' },
+      { success: false, message: error.message },
       { status: 500 }
     );
   }
