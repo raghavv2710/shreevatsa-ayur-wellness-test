@@ -88,7 +88,7 @@ export default function ProductPage() {
     }
   });
   
-  const productReview = reviews.find(r => r.imageId === product.imageIds[0]) ?? reviews[0];
+  const productReview = reviews.find(r => r.imageId === (product.imageIds[0] ?? '')) ?? reviews[0];
 
   return (
     <div className="bg-background">
@@ -96,49 +96,67 @@ export default function ProductPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
           
           <div className="flex flex-col gap-4">
-            <Carousel setApi={setApi} className="w-full">
-              <CarouselContent>
-                {productImages.map((img, index) => (
-                  <CarouselItem key={index}>
-                    <Card className="overflow-hidden rounded-lg shadow-lg border-2 border-primary/10">
-                      <div className="relative aspect-square w-full">
-                        <Image
-                          src={img.url}
-                          alt={`${product.name} image ${index + 1}`}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, 50vw"
-                          data-ai-hint={img.hint}
-                          priority={index === 0}
-                        />
-                      </div>
-                    </Card>
-                  </CarouselItem>
-                ))}
-              </CarouselContent>
-              <CarouselPrevious className="left-4" />
-              <CarouselNext className="right-4" />
-            </Carousel>
-            <div className="flex justify-center gap-2">
-              {productImages.map((img, index) => (
-                <button
-                  key={index}
-                  onClick={() => api?.scrollTo(index)}
-                  className={cn(
-                    "h-16 w-16 rounded-md overflow-hidden relative border-4 transition-all duration-300",
-                    current === index ? "border-primary shadow-md" : "border-transparent opacity-60 hover:opacity-100"
-                  )}
-                >
-                  <Image
-                    src={img.url}
-                    alt={`Thumbnail ${index + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="64px"
-                  />
-                </button>
-              ))}
-            </div>
+             {productImages.length > 1 ? (
+              <>
+                <Carousel setApi={setApi} className="w-full">
+                  <CarouselContent>
+                    {productImages.map((img, index) => (
+                      <CarouselItem key={index}>
+                        <Card className="overflow-hidden rounded-lg shadow-lg border-2 border-primary/10">
+                          <div className="relative aspect-square w-full">
+                            <Image
+                              src={img.url}
+                              alt={`${product.name} image ${index + 1}`}
+                              fill
+                              className="object-cover"
+                              sizes="(max-width: 768px) 100vw, 50vw"
+                              data-ai-hint={img.hint}
+                              priority={index === 0}
+                            />
+                          </div>
+                        </Card>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="left-4" />
+                  <CarouselNext className="right-4" />
+                </Carousel>
+                <div className="flex justify-center gap-2">
+                  {productImages.map((img, index) => (
+                    <button
+                      key={index}
+                      onClick={() => api?.scrollTo(index)}
+                      className={cn(
+                        "h-16 w-16 rounded-md overflow-hidden relative border-4 transition-all duration-300",
+                        current === index ? "border-primary shadow-md" : "border-transparent opacity-60 hover:opacity-100"
+                      )}
+                    >
+                      <Image
+                        src={img.url}
+                        alt={`Thumbnail ${index + 1}`}
+                        fill
+                        className="object-cover"
+                        sizes="64px"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : productImages.length === 1 && (
+                 <Card className="overflow-hidden rounded-lg shadow-lg border-2 border-primary/10">
+                    <div className="relative aspect-square w-full">
+                    <Image
+                        src={productImages[0].url}
+                        alt={`${product.name} image 1`}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        data-ai-hint={productImages[0].hint}
+                        priority
+                    />
+                    </div>
+                </Card>
+            )}
           </div>
           
           <div className="flex flex-col justify-center">
