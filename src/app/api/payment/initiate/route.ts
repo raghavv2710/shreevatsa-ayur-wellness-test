@@ -1,10 +1,17 @@
+
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
+import { products as allProducts } from "@/lib/products"; // Import the authoritative product list
+import type { CartItem } from "@/lib/types";
 
 export async function POST(request: Request) {
   try {
     const { cartItems, shippingInfo } = await request.json();
+
+    if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
+      throw new Error("Invalid or empty cart items provided.");
+    }
 
     const {
       PHONEPE_CLIENT_ID,
@@ -19,10 +26,19 @@ export async function POST(request: Request) {
 
     const merchantTransactionId = `MT-${uuidv4().replace(/-/g, "").slice(0, 29)}`;
 
-    const subtotal = cartItems.reduce(
-      (acc: number, item: any) => acc + item.price * item.quantity,
-      0
-    );
+    // --- ✅ Server-Side Price Calculation ---
+    // NEVER trust the price sent from the client.
+    // Look up the price on the server based on the product ID.
+    const subtotal = cartItems.reduce((acc: number, item: CartItem) => {
+      const product = allProducts.find(p => p.id === item.productId);
+      if (!product) {
+        // If a product isn't found, you could throw an error or just log it and skip.
+        // Throwing an error is safer.
+        throw new Error(`Product with ID ${item.productId} not found.`);
+      }
+      return acc + product.price * item.quantity;
+    }, 0);
+
     const shippingCost = subtotal > 500 ? 0 : 50;
     const totalAmount = subtotal + shippingCost;
     const amountInPaise = Math.round(totalAmount * 100);

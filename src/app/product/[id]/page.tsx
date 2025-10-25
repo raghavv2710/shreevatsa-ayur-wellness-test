@@ -26,7 +26,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             alt={product.name}
             fill
             className="rounded-lg object-contain"
-            data-ai-hint={product.imageHint}
+            data-ai-hint={product.imageHints}
           />
         </div>
         <div className="flex flex-col justify-center space-y-6">
