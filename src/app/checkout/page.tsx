@@ -38,8 +38,6 @@ function CheckoutComponent() {
 
       const cartData = cart.map(item => ({
         productId: item.productId,
-        name: item.name,
-        price: item.price,
         quantity: item.quantity,
       }));
 
@@ -65,7 +63,7 @@ function CheckoutComponent() {
         throw new Error(msg);
       }
       
-      const paymentUrl = paymentData?.data?.paymentUrl;
+      const paymentUrl = paymentData?.data?.redirectUrl;
       if (!paymentUrl) {
         console.error('Payment initiation succeeded but no redirect URL found:', paymentData);
         throw new Error('Could not retrieve payment URL from PhonePe. Check server logs for the raw response.');
@@ -99,8 +97,6 @@ function CheckoutComponent() {
         description,
         variant: paymentStatus === 'pending' ? 'default' : 'destructive',
       });
-      // Do not reset step to 'details' immediately, allow user to see summary.
-      // Redirect to home or products page might be better here.
     }
   }, [paymentStatus, clearCart, toast]);
 

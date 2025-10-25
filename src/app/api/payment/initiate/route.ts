@@ -1,9 +1,41 @@
 
 import { NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
-import crypto from "crypto";
 import { products as allProducts } from "@/lib/products"; // Import the authoritative product list
 import type { CartItem } from "@/lib/types";
+
+async function getPhonePeAuthToken() {
+  const {
+    PHONEPE_CLIENT_ID,
+    PHONEPE_CLIENT_SECRET,
+    PHONEPE_CLIENT_VERSION,
+    PHONEPE_HOST_URL,
+  } = process.env;
+
+  if (!PHONEPE_CLIENT_ID || !PHONEPE_CLIENT_SECRET || !PHONEPE_CLIENT_VERSION || !PHONEPE_HOST_URL) {
+    throw new Error("Missing PhonePe OAuth credentials in .env file");
+  }
+
+  const tokenRes = await fetch(`${PHONEPE_HOST_URL}/v1/oauth/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: PHONEPE_CLIENT_ID!,
+      client_secret: PHONEPE_CLIENT_SECRET!,
+      client_version: PHONEPE_CLIENT_VERSION!,
+      grant_type: "client_credentials",
+    }),
+    cache: 'no-store' // Ensure we get a fresh token if needed
+  });
+
+  const tokenData = await tokenRes.json();
+  if (!tokenRes.ok || !tokenData.access_token) {
+    console.error("❌ PhonePe Auth Token Error:", tokenData);
+    throw new Error("Failed to generate PhonePe authorization token.");
+  }
+
+  return tokenData.access_token;
+}
 
 export async function POST(request: Request) {
   try {
@@ -12,28 +44,20 @@ export async function POST(request: Request) {
     if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
       throw new Error("Invalid or empty cart items provided.");
     }
+     const { NEXT_PUBLIC_APP_BASE_URL } = process.env;
 
-    const {
-      PHONEPE_CLIENT_ID,
-      PHONEPE_CLIENT_SECRET,
-      PHONEPE_HOST_URL,
-      NEXT_PUBLIC_APP_BASE_URL,
-    } = process.env;
-
-    if (!PHONEPE_CLIENT_ID || !PHONEPE_CLIENT_SECRET || !PHONEPE_HOST_URL) {
-      throw new Error("Missing PhonePe credentials in .env file");
+    if (!NEXT_PUBLIC_APP_BASE_URL) {
+        throw new Error("Missing NEXT_PUBLIC_APP_BASE_URL in .env file");
     }
+
+    const authToken = await getPhonePeAuthToken();
 
     const merchantTransactionId = `MT-${uuidv4().replace(/-/g, "").slice(0, 29)}`;
 
     // --- ✅ Server-Side Price Calculation ---
-    // NEVER trust the price sent from the client.
-    // Look up the price on the server based on the product ID.
     const subtotal = cartItems.reduce((acc: number, item: CartItem) => {
       const product = allProducts.find(p => p.id === item.productId);
       if (!product) {
-        // If a product isn't found, you could throw an error or just log it and skip.
-        // Throwing an error is safer.
         throw new Error(`Product with ID ${item.productId} not found.`);
       }
       return acc + product.price * item.quantity;
@@ -43,53 +67,41 @@ export async function POST(request: Request) {
     const totalAmount = subtotal + shippingCost;
     const amountInPaise = Math.round(totalAmount * 100);
 
-    // ✅ Create payment payload
+    // ✅ Create payment payload for v2 API
     const payload = {
-      merchantId: PHONEPE_CLIENT_ID,
-      merchantTransactionId,
+      merchantOrderId: merchantTransactionId,
       amount: amountInPaise,
-      redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
-      redirectMode: "POST",
-      callbackUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
-      paymentInstrument: {
-        type: "PAY_PAGE",
-      },
+      expireAfter: 900, // 15 minutes
+      paymentFlow: {
+        type: "PG_CHECKOUT",
+        merchantUrls: {
+            redirectUrl: `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`
+        }
+      }
     };
-
-    // ✅ Encode payload in Base64
-    const payloadBase64 = Buffer.from(JSON.stringify(payload)).toString("base64");
-
-    // ✅ Generate X-VERIFY hash using SHA256
-    const hashString = payloadBase64 + "/pg/v1/pay" + PHONEPE_CLIENT_SECRET;
-    const sha256Hash = crypto.createHash("sha256").update(hashString).digest("hex");
-    const xVerify = sha256Hash + "###1"; // 1 = salt index or version
-
-    // ✅ Make API call
-    const response = await fetch(`${PHONEPE_HOST_URL}/pg/v1/pay`, {
+    
+    // ✅ Make API call to v2 endpoint
+    const response = await fetch(`${process.env.PHONEPE_HOST_URL}/checkout/v2/pay`, {
       method: "POST",
       headers: {
         accept: "application/json",
         "Content-Type": "application/json",
-        "X-VERIFY": xVerify,
-        "X-CALLBACK-URL": `${NEXT_PUBLIC_APP_BASE_URL}/api/payment/status/${merchantTransactionId}`,
+        Authorization: `O-Bearer ${authToken}`,
       },
-      body: JSON.stringify({ request: payloadBase64 }),
+      body: JSON.stringify(payload),
     });
 
     const data = await response.json();
-    console.log("📦 PhonePe API Response:", data);
+    console.log("📦 PhonePe API Response (v2):", data);
 
-    if (!data.success) {
-      throw new Error(data.message || "PhonePe request failed");
+    if (data.orderId === undefined) {
+      throw new Error(data.message || "PhonePe request failed: " + JSON.stringify(data));
     }
 
-    const redirectUrl =
-      data?.data?.instrumentResponse?.redirectInfo?.url ||
-      data?.data?.redirectUrl ||
-      null;
+    const redirectUrl = data.redirectUrl;
 
     if (!redirectUrl) {
-      throw new Error("No redirect URL found in PhonePe response");
+      throw new Error("No redirect URL found in PhonePe v2 response");
     }
 
     return NextResponse.json({
@@ -98,6 +110,7 @@ export async function POST(request: Request) {
       data: {
         paymentUrl: redirectUrl,
         merchantTransactionId,
+        redirectUrl // Return the v2 redirect URL
       },
     });
   } catch (error: any) {
