@@ -72,7 +72,7 @@ const productsData: Omit<Product, 'slug'>[] = [
     name: 'AB ADVANCE ORTHO KARE POWDER & ORTHO KARE TABLET',
     description: 'A powerful Ayurvedic duo for comprehensive relief from joint pain, swelling, and muscle stiffness.',
     price: 28.99,
-    imageIds: ['ortho_kare_combo_1', 'ortho_kare_combo_2'],
+    imageIds: ['ortho_kare_1', 'ortho_kare_2'],
     imageHints: ['joint pain relief', 'ayurvedic remedy'],
     longDescription: 'Move freely and live pain-free with the AB Advance Ortho Kare Combo. This super-effective two-part Ayurvedic treatment, featuring a powder and tablet, combines over 10 powerful herbs like Nirgundi and Raasna to tackle joint and muscle pain at its source. It reduces inflammation, alleviates swelling, and lubricates the joints to restore mobility. It is the ultimate solution for managing all types of Vata-related disorders (Vatavyadhis).',
     additionalInfo: 'Reduces Pain & Inflammation:Quickly alleviates swelling and pain in major and minor joints.\nImproves Mobility:Reduces dryness and stiffness to help you move with ease.\nBalances Vata Dosha:Addresses the root cause of joint issues by pacifying excess Vata.',
@@ -85,7 +85,7 @@ const productsData: Omit<Product, 'slug'>[] = [
     name: 'AB ADVANCE PILES KARE X PLUS CAPSULE & PILES KARE POWDER',
     description: 'An advanced Ayurvedic two-part formula for fast, effective, and lasting relief from piles, fissures, and fistulas.',
     price: 22.75,
-    imageIds: ['piles_kare_combo_1', 'piles_kare_combo_2'],
+    imageIds: ['piles_kare_1', 'piles_kare_2'],
     imageHints: ['piles treatment', 'hemorrhoid relief'],
     longDescription: 'Experience gentle and effective relief with the AB Advance Piles Kare X Plus Combo. This advanced two-part formula, featuring a capsule and powder, is made with potent herbs like Haritaki and Surana to cure piles and related conditions. It addresses the root cause by regulating bowel movements and softening stools, while also providing immediate relief from bleeding, itching, and pain during defecation.',
     additionalInfo: 'Soothes Pain & Itching:Provides immediate relief from the burning sensation and itching in the anal region.\nStops Bleeding:Improves blood circulation and helps stop bleeding associated with hemorrhoids.\nPromotes Healing:Softens hard stools, allowing fissures and wounds to heal naturally.',
@@ -124,7 +124,7 @@ const productsData: Omit<Product, 'slug'>[] = [
     name: 'AB ADVANCE R-MEHA POWDER & R-MEHA LIQUID',
     description: 'A comprehensive Ayurvedic system to naturally manage blood sugar levels and boost overall metabolic health.',
     price: 32.00,
-    imageIds: ['r_meha_combo_1', 'r_meha_combo_2'],
+    imageIds: ['r_meha_1', 'r_meha_2'],
     imageHints: ['diabetes care', 'blood sugar'],
     longDescription: 'Take control of your metabolic health with the AB Advance R-Meha combo. This two-part system, featuring a powder and liquid, is prepared with powerful herbs like Madhu Nashini (Gymnema), Jambu, and Bilva to naturally improve carbohydrate metabolism and regulate blood sugar levels. It effectively combats common symptoms like frequent urination, burning sensations in the feet, and general weakness, boosting your overall vitality.',
     additionalInfo: 'Regulates Blood Sugar:Helps normalize insulin resistance and improve glucose management.\nEnhances Metabolism:Improves digestion to ensure carbohydrates are processed efficiently.\nSupports Overall Health:Promotes endocrine and heart health while combating weakness.',
@@ -144,7 +144,20 @@ const productsData: Omit<Product, 'slug'>[] = [
     benefitIcon: 'digestive health',
     usageDirections: 'Nightly Ritual:Drink 60ml before bedtime.\nFollow Up:Chase with a glass of warm water.\nPurpose:For a gentle, effective overnight cleanse.',
     suitability: 'Anyone wanting to perform a gentle digestive cleanse to improve gut health, boost immunity, and relieve bloating.'
-  }
+  },
+  {
+    id: 'prod_012',
+    name: 'AB ADVANCE SKIN KARE POWDER',
+    description: 'A holistic Ayurvedic skin purification formula that restores natural glow and combats chronic skin conditions from within.',
+    price: 20.75,
+    imageIds: ['skin_kare_powder_1', 'skin_kare_powder_2'],
+    imageHints: ['skin care powder', 'ayurvedic detox'],
+    longDescription: 'Reveal your skin’s true radiance with AB Advance Skin Kare Powder — a powerful Ayurvedic blend crafted to purify the blood, balance Pitta dosha, and correct digestive imbalances that often manifest as skin issues. This formulation works from the inside out, helping to reduce psoriasis lesions, control oiliness, and soothe dryness and irritation. By harmonizing internal metabolism and improving skin health naturally, it supports clear, balanced, and glowing skin.',
+    additionalInfo: 'Reduces Psoriasis & Dryness:Helps minimize lesions and dryness while balancing excess Pitta.\nImproves Skin Health:Detoxifies from within to reduce oiliness and restore natural glow.\nRelieves Itching & Acne:Soothes irritated, itchy skin and combats acne linked to hormonal imbalance.',
+    benefitIcon: 'skin health',
+    usageDirections: 'Mix:Combine one scoop of powder with lukewarm water or milk.\nConsume:Take once or twice daily after meals.\nConsult Physician:Or as directed by your healthcare provider.',
+    suitability: 'Ideal for individuals suffering from psoriasis, acne, or skin imbalances caused by excess Pitta and hormonal irregularities.'
+  }  
 ];
 
 function createSlug(name: string) {

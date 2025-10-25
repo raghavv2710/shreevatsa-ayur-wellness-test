@@ -3,134 +3,146 @@
     {
       "id": "stomach_kare_liquid_1",
       "description": "A bottle of AB Advance Stomach KARE Liquid.",
-      "imageUrl": "https://images.unsplash.com/photo-1708146646005-30597857a7c9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8aGVyYmFsJTIwc3lydXB8ZW58MHx8fHwxNzU5NjUxMzYzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/stomach_kare_liquid_1.png",
       "imageHint": "herbal syrup"
     },
     {
       "id": "stomach_kare_liquid_2",
       "description": "Lifestyle image for Stomach KARE Liquid.",
-      "imageUrl": "https://images.unsplash.com/photo-1709888245903-df72f60261f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkaWdlc3RpdmUlMjB3ZWxsbmVzc3xlbnwwfHx8fDE3NTk2ODY2OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/stomach_kare_liquid_2.png",
       "imageHint": "digestive wellness"
     },
     {
       "id": "gastro_qr_liquid_1",
       "description": "A bottle of GASTRO QR X PLUS LIQUID.",
-      "imageUrl": "https://images.unsplash.com/photo-1611073761742-bce90ccd60ae?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoZXJiYWwlMjBtZWRpY2luZXxlbnwwfHx8fDE3NTk1ODE5MTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/gastro_qr_liquid_1.jpeg",
       "imageHint": "herbal medicine"
     },
     {
       "id": "gastro_qr_liquid_2",
       "description": "Person feeling relief after taking GASTRO QR.",
-      "imageUrl": "https://images.unsplash.com/photo-1563483783233-5bada9b67dec?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxhY2lkJTIwcmVmbHV4JTIwcmVsaWVmfGVufDB8fHx8MTc1OTY4NjY5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/gastro_qr_liquid_2.jpeg",
       "imageHint": "acid reflux relief"
     },
     {
       "id": "eye_care_drops_1",
       "description": "A bottle of Ab advance eye care drops.",
-      "imageUrl": "https://images.unsplash.com/photo-1470162415307-7ed32bad0a5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxleWUlMjBkcm9wc3xlbnwwfHx8fDE3NTk2ODU3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/eye_care_drops_1.png",
       "imageHint": "eye drops"
     },
     {
       "id": "eye_care_drops_2",
       "description": "A person using eye drops.",
-      "imageUrl": "https://images.unsplash.com/photo-1645927790904-b307b37e276a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxuYXR1cmFsJTIwZXllJTIwY2FyZXxlbnwwfHx8fDE3NTk2ODY2OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/eye_care_drops_2.png",
       "imageHint": "natural eye care"
     },
     {
       "id": "fat_burn_powder_1",
       "description": "A container of AB ADVANCE SF FAT BURN POWDER.",
-      "imageUrl": "https://images.unsplash.com/photo-1629450758083-32a79d61cbce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzbGltbWluZyUyMHBvd2RlcnxlbnwwfHx8fDE3NTk2ODU3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/fat_burn_powder_1.png",
       "imageHint": "slimming powder"
     },
     {
       "id": "fat_burn_powder_2",
       "description": "A person exercising.",
-      "imageUrl": "https://images.unsplash.com/photo-1470167290877-7d5d3446de4c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx3ZWlnaHQlMjBsb3NzfGVufDB8fHx8MTc1OTY4NjY5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/fat_burn_powder_2.png",
       "imageHint": "weight loss"
     },
     {
       "id": "anti_smoking_tea_1",
       "description": "A box of AB ADVANCE ANTI SMOKING + Herbal Tea.",
-      "imageUrl": "https://images.unsplash.com/photo-1615205597144-5c7c885291d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxoZXJiYWwlMjB0ZWF8ZW58MHx8fHwxNzU5NjYxMDg0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/anti_smoking_tea_1.png",
       "imageHint": "herbal tea"
     },
     {
       "id": "anti_smoking_tea_2",
       "description": "Person refusing a cigarette.",
-      "imageUrl": "https://images.unsplash.com/photo-1527099908998-5b73a5fe2a0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxxdWl0JTIwc21va2luZ3xlbnwwfHx8fDE3NTk2ODY2OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/anti_smoking_tea_2.png",
       "imageHint": "quit smoking"
     },
     {
-      "id": "ortho_kare_combo_1",
+      "id": "ortho_kare_1",
       "description": "AB ADVANCE ORTHO KARE POWDER & ORTHO KARE TABLET.",
-      "imageUrl": "https://images.unsplash.com/photo-1715531786135-5ac445758873?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxqb2ludCUyMHBhaW4lMjByZWxpZWZ8ZW58MHx8fHwxNzU5Njg1NzkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/ortho_kare_1.png",
       "imageHint": "joint pain relief"
     },
     {
-      "id": "ortho_kare_combo_2",
+      "id": "ortho_kare_2",
       "description": "Herbal ingredients for joint health.",
-      "imageUrl": "https://images.unsplash.com/photo-1521146250551-a5578dcc2e64?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxheXVydmVkaWMlMjByZW1lZHl8ZW58MHx8fHwxNzU5Njg2NjkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/ortho_kare_2.png",
       "imageHint": "ayurvedic remedy"
     },
     {
-      "id": "piles_kare_combo_1",
+      "id": "piles_kare_1",
       "description": "AB ADVANCE PILES KARE X PLUS CAPSULE & PILES KARE POWDER.",
-      "imageUrl": "https://images.unsplash.com/photo-1740592754365-2117f5977528?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwaWxlcyUyMHRyZWF0bWVudHxlbnwwfHx8fDE3NTk2ODU3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/piles_kare_1.png",
       "imageHint": "piles treatment"
     },
     {
-      "id": "piles_kare_combo_2",
+      "id": "piles_kare_2",
       "description": "Soothing herbal ingredients.",
-      "imageUrl": "https://images.unsplash.com/photo-1715111183886-5048b76cc917?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxoZW1vcnJob2lkJTIwcmVsaWVmfGVufDB8fHx8MTc1OTY4NjY5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/piles_kare_2.png",
       "imageHint": "hemorrhoid relief"
     },
     {
       "id": "shwas_kare_liquid_1",
       "description": "A bottle of AB ADVANCE SHWAS KARE LIQUID.",
-      "imageUrl": "https://images.unsplash.com/photo-1669049722859-454862ea1851?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxyZXNwaXJhdG9yeSUyMHN5cnVwfGVufDB8fHx8MTc1OTY4NTc5MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/shwas_kare_liquid_1.png",
       "imageHint": "respiratory syrup"
     },
     {
       "id": "shwas_kare_liquid_2",
       "description": "Clear lungs illustration.",
-      "imageUrl": "https://images.unsplash.com/photo-1709813610121-e2a51545e212?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb3VnaCUyMHJlbGllZnxlbnwwfHx8fDE3NTk2ODY2OTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/shwas_kare_liquid_2.png",
       "imageHint": "cough relief"
     },
     {
       "id": "stomach_kare_ds_liquid_1",
       "description": "A bottle of AB ADVANCE STOMACH KARE DS LIQUID.",
-      "imageUrl": "https://images.unsplash.com/photo-1733133113826-8b0b112f64d5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkaWdlc3RpdmUlMjB0b25pY3xlbnwwfHx8fDE3NTk2ODU3OTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/stomach_kare_ds_liquid_1.png",
       "imageHint": "digestive tonic"
     },
     {
       "id": "stomach_kare_ds_liquid_2",
       "description": "Detoxifying ingredients.",
-      "imageUrl": "https://images.unsplash.com/photo-1657665675084-2a9dec00f211?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxkZXRveCUyMGJsZW5kfGVufDB8fHx8MTc1OTY4NjY5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/stomach_kare_ds_liquid_2.png",
       "imageHint": "detox blend"
     },
     {
-      "id": "r_meha_combo_1",
+      "id": "r_meha_1",
       "description": "AB ADVANCE R-MEHA POWDER & R-MEHA LIQUID.",
-      "imageUrl": "https://images.unsplash.com/photo-1745940369366-330f0159720d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkaWFiZXRlcyUyMGNhcmV8ZW58MHx8fHwxNzU5Njg1NzkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/r_meha_1.png",
       "imageHint": "diabetes care"
     },
     {
-      "id": "r_meha_combo_2",
+      "id": "r_meha_2",
       "description": "Blood sugar monitoring concept.",
-      "imageUrl": "https://images.unsplash.com/photo-1463367620918-d4824d05ce0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxibG9vZCUyMHN1Z2FyfGVufDB8fHx8MTc1OTY4NjY5Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/r_meha_2.png",
       "imageHint": "blood sugar"
     },
     {
       "id": "guts_kare_clear_liquid_1",
       "description": "A bottle of AB ADVANCE GUTS KARE & CLEAR LIQUID.",
-      "imageUrl": "https://images.unsplash.com/photo-1624161435982-a4a8b7e9c041?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxkZXRveCUyMGRyaW5rfGVufDB8fHx8MTc1OTY4NTc5MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/guts_kare_clear_liquid_1.png",
       "imageHint": "detox drink"
     },
     {
       "id": "guts_kare_clear_liquid_2",
       "description": "A healthy gut illustration.",
-      "imageUrl": "https://images.unsplash.com/photo-1579781354171-45f67f0d8f18?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxndXQlMjBoZWFsdGh8ZW58MHx8fHwxNzU5Njg2NjkyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "/images/guts_kare_clear_liquid_2.png",
       "imageHint": "gut health"
+    },
+    {
+      "id": "skin_kare_powder_1",
+      "description": "Skin Care medicine ayurvedic",
+      "imageUrl": "/images/skin_kare_powder_1.png",
+      "imageHint": "skin care"
+    },
+    {
+      "id": "skin_kare_powder_2",
+      "description": "Skin Care medicine ayurvedic",
+      "imageUrl": "/images/skin_kare_powder_2.png",
+      "imageHint": "skin care"
     }
   ]
 }
