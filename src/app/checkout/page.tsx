@@ -29,6 +29,7 @@ function CheckoutComponent() {
   const shippingCost = totalPrice > 500 ? 0 : 50;
   const totalAmount = totalPrice + shippingCost;
 
+  // inside src/app/checkout/page.tsx — replace handleDetailsSubmit function
   const handleDetailsSubmit = async (data: CheckoutFormData) => {
     setShippingInfo(data);
     setStep('processing');
@@ -53,34 +54,30 @@ function CheckoutComponent() {
       const paymentData = await response.json();
 
       if (!response.ok || !paymentData.success) {
-        let msg = 'Payment initiation failed. Please try again.';
-        if (paymentData.message) {
-          msg = `PhonePe Error: ${paymentData.message}`;
-        }
-        if (msg.toLowerCase().includes('missing')) {
-          msg = 'There is a problem with the payment gateway configuration. Please contact support.';
-        }
+        const msg = paymentData?.message || 'Payment initiation failed. Please try again.';
         throw new Error(msg);
       }
-      
+
       const paymentUrl = paymentData?.data?.redirectUrl;
       if (!paymentUrl) {
-        console.error('Payment initiation succeeded but no redirect URL found:', paymentData);
-        throw new Error('Could not retrieve payment URL from PhonePe. Check server logs for the raw response.');
+        console.error('Missing redirectUrl from PhonePe response', paymentData);
+        throw new Error('Could not retrieve payment URL from PhonePe.');
       }
 
+      // IMPORTANT: redirect to the exact URL returned by PhonePe
       window.location.href = paymentUrl;
     } catch (error: any) {
-      console.error('❌ Checkout error:', error);
+      console.error('Checkout error:', error);
       setStep('details');
       toast({
         title: 'Checkout Error',
-        description: error.message,
+        description: error?.message || 'Could not start payment flow.',
         variant: 'destructive',
         duration: 9000,
       });
     }
   };
+
 
   useEffect(() => {
     if (paymentStatus === 'success') {
