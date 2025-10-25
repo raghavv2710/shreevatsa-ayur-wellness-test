@@ -19,7 +19,7 @@ export default function ProductCard({ product }: { product: Product }) {
               src={imageUrl}
               alt={product.name}
               fill
-              className="object-cover"
+              className="object-contain"
               data-ai-hint={product.imageHints[0]}
             />
           </div>

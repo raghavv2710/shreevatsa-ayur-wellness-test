@@ -1,3 +1,4 @@
+
 'use client';
 
 import { motion } from 'framer-motion';
@@ -32,7 +33,7 @@ export default function Home() {
             priority
             quality={100}
             className={`
-              w-full object-cover
+              w-full object-contain
               h-[60vh]          /* adaptive height */
               sm:h-[70vh]
               md:h-[80vh]

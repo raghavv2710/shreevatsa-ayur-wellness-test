@@ -108,7 +108,7 @@ export default function ProductPage() {
                               src={img.url}
                               alt={`${product.name} image ${index + 1}`}
                               fill
-                              className="object-cover"
+                              className="object-contain"
                               sizes="(max-width: 768px) 100vw, 50vw"
                               data-ai-hint={img.hint}
                               priority={index === 0}
@@ -135,7 +135,7 @@ export default function ProductPage() {
                         src={img.url}
                         alt={`Thumbnail ${index + 1}`}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         sizes="64px"
                       />
                     </button>
@@ -149,7 +149,7 @@ export default function ProductPage() {
                         src={productImages[0].url}
                         alt={`${product.name} image 1`}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         sizes="(max-width: 768px) 100vw, 50vw"
                         data-ai-hint={productImages[0].hint}
                         priority
@@ -296,7 +296,7 @@ export default function ProductPage() {
                         src={imageUrl}
                         alt={p.name}
                         fill
-                        className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
+                        className="object-contain transition-transform duration-500 ease-in-out group-hover:scale-110"
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         data-ai-hint={p.imageHints[0]}
                       />

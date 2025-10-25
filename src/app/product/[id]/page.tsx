@@ -25,7 +25,7 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             src={imageUrl}
             alt={product.name}
             fill
-            className="rounded-lg object-cover"
+            className="rounded-lg object-contain"
             data-ai-hint={product.imageHint}
           />
         </div>

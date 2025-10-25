@@ -62,7 +62,7 @@ const CartSheet = () => {
                         src={imageUrl}
                         alt={item.name}
                         fill
-                        className="object-cover"
+                        className="object-contain"
                         data-ai-hint={item.imageHint}
                       />
                     </div>
