@@ -5,14 +5,11 @@ import React, { createContext, useContext, useEffect, useState, type ReactNode }
 import { db } from '@/lib/firebase';
 import { useAuth } from './AuthContext';
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import type { CartItem as CartItemType } from '@/lib/types';
 
-export interface CartItem {
-  productId: string;
-  name: string;
-  price: number;
-  quantity: number;
-  imageHint?: string;
-  imageId?: string;
+
+export interface CartItem extends CartItemType {
+  // Keeping this interface separate in case we need to add client-only fields later
 }
 
 interface CartContextType {
@@ -53,7 +50,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const syncCart = async (items: CartItem[]) => {
     if (!user) return;
     const cartRef = doc(db, 'carts', user.uid);
-    await updateDoc(cartRef, { items });
+    // Sanitize data before sending to Firestore, removing any undefined fields
+    const sanitizedItems = items.map(({ productId, name, price, quantity, imageId, imageHint }) => ({
+        productId, name, price, quantity, imageId: imageId ?? null, imageHint: imageHint ?? null
+    }));
+    await updateDoc(cartRef, { items: sanitizedItems });
   };
 
   const addToCart = async (item: CartItem) => {
@@ -102,12 +103,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const totalPrice = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
     <CartContext.Provider
       value={{
         cart,
-        cartCount: cart.reduce((sum, i) => sum + i.quantity, 0),
+        cartCount,
         totalPrice,
         addToCart,
         removeFromCart,

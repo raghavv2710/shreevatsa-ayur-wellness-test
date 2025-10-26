@@ -64,7 +64,7 @@ async function getPhonePeAuthToken() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { cartItems, shippingInfo } = body as { cartItems: CartItem[]; shippingInfo?: any };
+    const { cartItems, shippingInfo } = body as { cartItems: Omit<CartItem, 'price'>[]; shippingInfo?: any };
 
     if (!Array.isArray(cartItems) || cartItems.length === 0) {
       return NextResponse.json({ success: false, message: "Cart is empty or invalid" }, { status: 400 });
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
     }
 
     // Recompute amount server-side from product catalog (prevent client tampering)
-    const subtotal = cartItems.reduce((acc: number, it: CartItem) => {
+    const subtotal = cartItems.reduce((acc: number, it: Omit<CartItem, 'price'>) => {
       const product = allProducts.find((p) => p.id === it.productId);
       if (!product) {
         // This case should be rare but is important for security
