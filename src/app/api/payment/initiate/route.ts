@@ -32,6 +32,7 @@ async function getPhonePeAuthToken() {
   
   // Explicitly use the correct endpoint from the documentation
   const tokenUrl = `${PHONEPE_HOST_URL.replace(/\/$/, "")}/v1/oauth/token`;
+  console.log("🔍 Requesting PhonePe token from:", tokenUrl);
   
   const tokenRes = await fetch(tokenUrl, {
     method: "POST",
@@ -46,19 +47,28 @@ async function getPhonePeAuthToken() {
   });
 
   const tokenData = await tokenRes.json();
-  
-  if (!tokenRes.ok || !tokenData?.access_token) {
+
+  const accessToken =
+    tokenData?.access_token ||
+    tokenData?.data?.access_token ||
+    tokenData?.accessToken ||
+    tokenData?.data?.accessToken;
+
+  if (!tokenRes.ok || !accessToken) {
+    console.log("PhonePe token raw response:", tokenData);
     console.error("PhonePe token error response:", tokenData);
     throw new Error("Failed to obtain PhonePe auth token");
   }
 
-  // Use expires_at if provided (epoch seconds); otherwise fallback to 23 hours as a safe default.
-  const expiresAt = tokenData.expires_at
-    ? Number(tokenData.expires_at) * 1000
-    : Date.now() + 23 * 60 * 60 * 1000;
+  const expiresAt =
+    tokenData?.expires_at
+      ? Number(tokenData.expires_at) * 1000
+      : tokenData?.data?.expires_at
+      ? Number(tokenData.data.expires_at) * 1000
+      : Date.now() + 23 * 60 * 60 * 1000;
 
-  cachedToken = { token: tokenData.access_token, expiresAt };
-  return tokenData.access_token;
+  cachedToken = { token: accessToken, expiresAt };
+  return accessToken;
 }
 
 export async function POST(request: Request) {
